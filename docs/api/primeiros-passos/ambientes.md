@@ -1,7 +1,7 @@
 ---
 titulo: Ambientes
 ordem: 3
-atualizado: 2026-11-17
+atualizado: 2026-11-30
 descricao: Homologação e produção, o que é separado por ambiente e o que é compartilhado.
 ---
 
@@ -22,5 +22,6 @@ O ambiente vem da chave usada na chamada; não há parâmetro para escolhê-lo.
 
 ## Homologação
 - Notas de homologação não têm validade fiscal; o PDF mostra **NFS-e SEM VALIDADE JURÍDICA**.
-- Nem todo município atende homologação. A [situação da empresa](../guias/municipios-conveniados.md) informa quando o município não está disponível no ambiente.
 - Os limites de uso são contados separadamente por ambiente. Veja [Limites de uso](limites.md).
+
+Em homologação, a consulta dos parâmetros de convênio de um município pode retornar HTTP 404 sem conteúdo. Essa resposta não informa o motivo e não significa que o município esteja sem convênio: apenas nesse caso, a consulta gera um aviso e não bloqueia a prontidão para emitir. As demais pendências cadastrais e fiscais continuam bloqueando. O governo valida as regras do município no envio da nota e pode rejeitá-la; o aviso não garante a autorização. Em produção, o município precisa estar verificado antes da emissão.
