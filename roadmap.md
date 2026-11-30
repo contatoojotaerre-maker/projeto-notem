@@ -15,7 +15,8 @@
 ## Pedido de 30/11 23:18 UTC — somente investigação/documentos
 - [x] C1: relatório entregue com base normativa e bloqueios coordenados; aceitação real não verificada, nenhuma flexibilização aplicada
 - [x] Parágrafo de homologação preparado para aprovação, sem alterar o guia publicado
-- [ ] Segurança: nova verificação de banco/dependências e análise aprofundada; resultado final aguarda conclusão da ferramenta
+- [x] Segurança concluída 30/11 23:27:43 UTC: 2 alertas novos, 0 críticos, 6 informativos conhecidos; relatório com ressalvas de convites e nomes, nenhuma correção aplicada
+- [ ] Segurança: investigação dirigida dos dois alertas — aguarda solicitação/aprovação do proprietário; não corrigir automaticamente
 
 ## Integração VistoCash — aprovada 26/11; C2 suspensa em 30/11
 - [x] Investigação somente leitura: 404 municipal JR São João do Sul (26/11 01:48:07 UTC), endpoint oficial correto, corpo vazio, causa não comprovada; status/ID interno informados e orientação futura guardada, sem consulta externa
