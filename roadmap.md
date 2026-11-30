@@ -7,10 +7,10 @@
 - [x] Etapa A publicada: plataforma confirma 30/11/2026 14:46:55 UTC; documentação pública contém PIS/COFINS
 
 ## Pedido de 30/11 23:24 UTC — publicação do texto e orientação de segurança
-- [ ] Publicar e confirmar o parágrafo de homologação aprovado
+- [x] Parágrafo publicado e confirmado integralmente no domínio docs: HTTP 200, 30/11 23:25:37 UTC; 37 testes passaram
 - [x] C1 guardada como proposta futura; não implementar até confirmação dos certificados das filiais
 - [x] C2 segue suspensa até o primeiro teste real do VistoCash e nova instrução
-- [ ] Explicar ativação e impacto da proteção contra senhas vazadas, sem aplicar
+- [x] Explicada ativação manual em Authentication → Sign In / Providers → Email, Pro+; usuários atuais mantêm acesso; nada aplicado
 
 ## Pedido de 30/11 23:18 UTC — somente investigação/documentos
 - [x] C1: relatório entregue com base normativa e bloqueios coordenados; aceitação real não verificada, nenhuma flexibilização aplicada
