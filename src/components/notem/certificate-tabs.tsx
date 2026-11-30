@@ -15,7 +15,7 @@ import { useWorkspace } from '@/components/notem/app-shell';
 import { companySyncQuery } from '@/lib/invoices.queries';
 import type { CompanyTab } from '@/lib/panel-tabs';
 import { fiscalQuery } from '@/lib/fiscal.queries';
-import { formatAgreementField,agreementUnavailableMessage } from '@/lib/certificates';
+import { formatAgreementField,agreementUnavailableMessage,agreementWarning } from '@/lib/certificates';
 
 const fmt = (d: string) => dateBr(d);
 const fmtTime = (d: string) => dateTimeBr(d);
@@ -68,11 +68,11 @@ export function CompanySummary({ companyId, organizationId, canUse, onTab }: { c
   const syncEnv = sync.data?.environments.find(e => e.environment === environment);
   const cert = fiscal.certificates.find(c => c.status === 'active'); const certSituation = cert ? certificateSituation(cert.valid_from, cert.valid_until) : null;
   const services = fiscal.profiles.filter(p => p.active);
-  const pending = readiness.data?.itens.filter(i => i.ok !== true) ?? [];
+  const pending = readiness.data?.itens.filter(i => readiness.data?.pendencias.includes(i.item)) ?? [];
   const lastSync = syncEnv?.status.ultima_sincronizacao?.concluida_em ?? syncEnv?.status.ultima_consulta ?? null;
   return <div className="space-y-8">
     <section><p className="text-lg font-medium">{readiness.data ? (readiness.data.pronta_para_emitir ? 'Pronta para emitir' : 'Ainda não está pronta para emitir') : 'Calculando situação…'}</p><p className="text-sm text-muted-foreground">Em {environment === 'production' ? 'produção' : 'homologação'}, pelo mesmo cálculo usado pela API.</p>
-      {pending.length > 0 && <ul className="mt-4 divide-y divide-border border-y border-border">{pending.map(i => { const fix = fixes[i.item]; return <li key={i.item} className="flex flex-wrap items-start justify-between gap-4 py-3"><span className="text-sm">{readinessLabels[i.item] ?? i.item}<span className="block text-xs text-muted-foreground">{i.mensagem}</span></span>{!canUse ? <span className="text-xs text-muted-foreground">Peça a um proprietário ou administrador.</span> : fix?.tab ? <Button size="sm" variant="outline" onClick={() => onTab(fix.tab!)}>{fix.label}</Button> : fix ? <span className="text-xs text-muted-foreground">{i.item === 'municipio' ? 'Use "Verificar município" abaixo.' : fix.label}</span> : null}</li>; })}</ul>}
+      {pending.length > 0 && <ul className="mt-4 divide-y divide-border border-y border-border">{pending.map(i => { const fix = fixes[i.item]; const tab = fix?.tab; return <li key={i.item} className="flex flex-wrap items-start justify-between gap-4 py-3"><span className="text-sm">{readinessLabels[i.item] ?? i.item}<span className="block text-xs text-muted-foreground">{i.mensagem}</span></span>{!canUse ? <span className="text-xs text-muted-foreground">Peça a um proprietário ou administrador.</span> : tab ? <Button size="sm" variant="outline" onClick={() => onTab(tab)}>{fix.label}</Button> : fix ? <span className="text-xs text-muted-foreground">{i.item === 'municipio' ? 'Use "Verificar município" abaixo.' : fix.label}</span> : null}</li>; })}</ul>}
       {readiness.data?.avisos?.length ? <ul className="mt-4 space-y-2">{readiness.data.avisos.map(a => <li key={a.item} role="status" className="border-l-2 border-primary pl-3 text-sm">{a.mensagem}</li>)}</ul> : null}</section>
     <dl className="grid gap-5 text-sm sm:grid-cols-3">
       <div><dt className="text-muted-foreground">Certificado digital</dt><dd className="mt-1">{cert && certSituation ? `${certSituation.label} · válido até ${fmt(cert.valid_until)}` : 'Não enviado'}</dd></div>
@@ -94,13 +94,14 @@ function MunicipalityCheck({ companyId, organizationId, canUse, environment }: {
   try { parsed = last?.response_body && last.http_status ? JSON.parse(last.response_body) : null; } catch { parsed = null; }
   const fields = parsed?.parametrosConvenio && typeof parsed.parametrosConvenio === 'object' ? parsed.parametrosConvenio : null;
   const unavailable=agreementUnavailableMessage(last?.http_status,parsed?.mensagem,environment);
+  const warning=agreementWarning(environment,last);
   return <section className="rounded-lg border border-border p-6">
     <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-medium">Município atendido pelo emissor nacional</h2><p className="text-sm text-muted-foreground">Ambiente: {environment === 'production' ? 'Produção' : 'Homologação'}</p></div>
       {canUse ? <div className="text-right"><Button onClick={run} disabled={busy || remaining > 0}>{busy ? 'Verificando…' : 'Verificar município'}</Button>{remaining > 0 && <p className="mt-1 text-xs text-muted-foreground">Poderá verificar novamente em {Math.ceil(remaining / 1000)} s</p>}</div> : <span className="text-xs text-muted-foreground">Peça a um proprietário ou administrador.</span>}</div>
     {message && <p role="alert" className="mt-4 text-sm text-destructive">{message}</p>}
     {isLoading ? <p className="mt-4 text-sm text-muted-foreground">Carregando…</p> : !last ? <p className="mt-4 text-sm text-muted-foreground">Ainda não verificado neste ambiente.</p> : <div className="mt-4 space-y-3 text-sm">
       <p className="text-muted-foreground">Consultado em {fmtTime(last.created_at)}</p>
-      {last.error_code ? <p className="text-destructive">{translateTransmissorError(last.error_code)}</p> : unavailable?<p className="text-destructive">{unavailable}</p>:last.http_status !== 200 ? <p className="text-destructive">O governo respondeu com status HTTP {last.http_status}.</p> : null}
+      {warning ? <p role="status" className="border-l-2 border-primary pl-3">{warning}</p> : last.error_code ? <p className="text-destructive">{translateTransmissorError(last.error_code)}</p> : unavailable?<p className="text-destructive">{unavailable}</p>:last.http_status !== 200 ? <p className="text-destructive">O governo respondeu com status HTTP {last.http_status}.</p> : null}
       {parsed?.mensagem !== undefined && parsed?.mensagem !== null && <p><span className="text-muted-foreground">Mensagem: </span>{formatGovernmentValue(parsed.mensagem)}</p>}
       <details className="rounded border border-border p-3"><summary className="cursor-pointer">Detalhes técnicos</summary>{fields && <dl className="mt-3 grid gap-2 sm:grid-cols-2">{Object.entries(fields).map(([k, v]) => <div key={k}><dt className="text-muted-foreground">{agreementFieldLabels[k] ?? k}</dt><dd>{formatAgreementField(k,v)}</dd>{k==='situacaoEmissaoPadraoContribuintesRFB'&&<p className="text-xs text-muted-foreground">interpretação provável: 1 = habilitados por padrão</p>}</div>)}</dl>}<dl className="mt-3 space-y-1 font-mono text-xs"><div>URL: {last.url ?? '—'}</div><div>Status HTTP: {last.http_status ?? '—'}</div><div>Código de erro: {last.error_code ?? '—'}</div><div>Duração: {last.duration_ms ?? '—'} ms</div></dl><pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-all text-xs">{last.response_body ?? ''}</pre></details>
     </div>}

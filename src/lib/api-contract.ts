@@ -3,7 +3,7 @@
 import { z, email as zEmail } from './validation';
 import { DEFAULT_IBSCBS_REQUIRED_FROM, IBSCBS_REGIME_LABELS, allowedIbsCbsRegimes, ibsCbsMissingMessage, ibsCbsPendingWarning, serviceIbsCbsIssues, serviceNeedsReview, todayBr, type IbsCbsClassification, type ServiceIbsCbs } from './ibscbs';
 import { fiscalSchema, specialTaxRuleError, validReadinessCertificate } from './fiscal';
-import { agreementUnavailableMessage, certificateSituation } from './certificates';
+import { agreementUnavailableMessage, agreementWarning, certificateSituation } from './certificates';
 import { isValidCnpj, digits, normalizeCnpj } from './notem';
 import { PIS_COFINS_UNSUPPORTED, parsePisCofins, pisCofinsFromColumns } from './pis-cofins';
 
@@ -219,12 +219,13 @@ export function computeReadiness(env: Env, i: ReadinessInput, now = Date.now()) 
   const active = i.services.filter(s => s.active).length;
   let municipio: ReadinessItem;
   const q = i.lastQuery;
+  const municipalWarning = agreementWarning(env, q);
   if (!q) municipio = { item: 'municipio', ok: null, verificado_em: null, mensagem: 'Município ainda não verificado neste ambiente.' };
   else {
     let msg: unknown = null; try { msg = q.response_body ? (JSON.parse(q.response_body) as { mensagem?: unknown }).mensagem : null; } catch { msg = null; }
     const unavailable = agreementUnavailableMessage(q.http_status, msg, env);
     const ok = !q.error_code && q.http_status === 200;
-    municipio = { item: 'municipio', ok, verificado_em: isoBr(q.created_at), mensagem: ok ? 'Município atendido pelo emissor nacional.' : unavailable ? `${unavailable}.` : q.error_code ? 'Não foi possível verificar o município. Tente novamente.' : `O governo respondeu com status HTTP ${q.http_status}.` };
+    municipio = { item: 'municipio', ok, verificado_em: isoBr(q.created_at), mensagem: municipalWarning ?? (ok ? 'Município atendido pelo emissor nacional.' : unavailable ? `${unavailable}.` : q.error_code ? 'Não foi possível verificar o município. Tente novamente.' : `O governo respondeu com status HTTP ${q.http_status}.`) };
   }
   const itens: ReadinessItem[] = [
     { item: 'empresa_ativa', ok: i.company.active, mensagem: i.company.active ? 'Empresa ativa.' : 'Empresa desativada.' },
@@ -235,12 +236,13 @@ export function computeReadiness(env: Env, i: ReadinessInput, now = Date.now()) 
   ];
   // IBS/CBS: before the obligation date only a warning (never blocks); from it, the classification is a readiness item.
   const avisos: { item: string; mensagem: string }[] = [];
+  if (municipalWarning) avisos.push({ item: 'municipio', mensagem: municipalWarning });
   const requiredFrom = i.ibsCbsRequiredFrom ?? DEFAULT_IBSCBS_REQUIRED_FROM;
   const pendingIbs = i.services.filter(s => s.active && s.service_code).filter(s => serviceIbsCbsIssues(s as ServiceIbsCbs).length > 0).length;
   if (todayBr(now) >= requiredFrom) itens.splice(4, 0, { item: 'classificacao_ibscbs', ok: pendingIbs === 0, mensagem: pendingIbs === 0 ? 'Classificação IBS/CBS completa nos serviços ativos.' : `${ibsCbsMissingMessage(requiredFrom)} Pendente em ${pendingIbs} ${pendingIbs === 1 ? 'serviço ativo' : 'serviços ativos'}.` });
   else if (pendingIbs > 0) avisos.push({ item: 'classificacao_ibscbs', mensagem: ibsCbsPendingWarning(requiredFrom) });
   if (Number(i.settings?.['simples_nacional_option']) === 3 && i.services.some(s => s.active && s.service_code && !s.simples_activity_code)) avisos.push({ item: 'atividade_simples', mensagem: 'Informe a atividade do Simples Nacional nos serviços ativos: ela será obrigatória no próximo leiaute da NFS-e.' });
-  const pendencias = itens.filter(x => x.ok !== true).map(x => x.item);
+  const pendencias = itens.filter(x => x.ok !== true && !(x.item === 'municipio' && municipalWarning)).map(x => x.item);
   return { ambiente: envLabel(env), pronta_para_emitir: pendencias.length === 0, itens, pendencias, avisos };
 }
 

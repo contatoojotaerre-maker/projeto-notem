@@ -63,6 +63,12 @@ export function agreementUnavailableMessage(status:number|null|undefined,message
   return environment==='sandbox'?'Homologação indisponível neste município':'Município não atendido';
 }
 
+export const SANDBOX_AGREEMENT_404_WARNING = 'Não foi possível confirmar os parâmetros de convênio deste município em homologação (HTTP 404). A resposta do governo não informa o motivo.';
+/** An actual empty government 404 is inconclusive, not a successful verification. */
+export function agreementWarning(environment: 'production' | 'sandbox', query: { http_status: number | null; response_body: string | null; error_code: string | null } | null | undefined): string | null {
+  return environment === 'sandbox' && query?.http_status === 404 && !query.error_code && (query.response_body === null || query.response_body.trim() === '') ? SANDBOX_AGREEMENT_404_WARNING : null;
+}
+
 export const agreementFieldLabels: Record<string, string> = {
   aderenteEmissorNacional: 'Aderente ao emissor nacional',
   aderenteAmbienteNacional: 'Aderente ao ambiente nacional',

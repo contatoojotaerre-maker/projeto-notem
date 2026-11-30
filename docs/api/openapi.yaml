@@ -1923,7 +1923,7 @@ paths:
       description: |-
         Use antes da primeira emissão e sempre que uma emissão for recusada com EMPRESA_NAO_PRONTA. A notem confere o cadastro, a configuração fiscal, o certificado, os serviços e o convênio do município.
 
-        Itens em `avisos` não impedem a emissão.
+        Itens em `avisos` não impedem a emissão. Em homologação, HTTP 404 com corpo vazio na consulta de convênio é inconclusivo: municipio aparece em avisos, não em pendencias, sem confirmar convênio. Em produção, o município precisa estar verificado. As demais pendências continuam bloqueando normalmente.
       responses:
         "200":
           description: Situação
@@ -1964,6 +1964,7 @@ paths:
         Use quando a situação indicar que o convênio do município ainda não foi verificado. A consulta usa o certificado da empresa, que precisa estar válido.
 
         Pode ser feita uma vez por minuto por empresa e ambiente. Antes disso, a resposta é 429, com o tempo de espera no cabeçalho Retry-After.
+        Em homologação, HTTP 404 com corpo vazio gera apenas o aviso "Não foi possível confirmar os parâmetros de convênio deste município em homologação (HTTP 404). A resposta do governo não informa o motivo." Não significa município sem convênio ou verificação bem-sucedida; em produção, continua bloqueando.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       responses:
@@ -3984,7 +3985,7 @@ components:
     Situacao:
       description: >-
         Uma configuração fiscal antiga que o governo não aceitaria não é alterada automaticamente: o item configuracao_fiscal fica pendente, com a regra a
-        corrigir.
+        corrigir. Em homologação, consulta municipal com HTTP 404 e corpo vazio mantém municipio.ok falso, mas gera aviso e não pendência; não confirma convênio. Em produção, permanece pendência.
       type: object
       properties:
         ambiente:
@@ -4020,7 +4021,7 @@ components:
           type: array
           description: >-
             Alertas que não impedem a emissão. Antes da data de obrigatoriedade do IBS/CBS do ambiente (padrão 01/01/2027), serviços ativos sem classificação
-            geram aviso; a partir dela viram o item classificacao_ibscbs.
+            geram aviso; a partir dela viram o item classificacao_ibscbs. Em homologação, HTTP 404 com corpo vazio na consulta de convênio gera aviso municipio.
           items:
             type: object
             properties:
@@ -4029,11 +4030,12 @@ components:
                 enum:
                   - classificacao_ibscbs
                   - atividade_simples
+                  - municipio
               mensagem:
                 type: string
         pendencias:
           type: array
-          description: Lista dos item com ok diferente de true.
+          description: "Itens que bloqueiam a emissão. Não inclui municipio quando a consulta em homologação retorna HTTP 404 com corpo vazio; esse resultado é apenas um aviso, embora ok continue falso."
           items:
             type: string
     ClassificacaoIbsCbs:

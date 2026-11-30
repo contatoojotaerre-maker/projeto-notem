@@ -39,7 +39,7 @@ export function buildAlerts(i: AlertInput): PanelAlert[] {
     const ibsWarning = c.readiness.avisos.find(x => x.item === 'classificacao_ibscbs');
     if (ibsBlocking || ibsWarning) out.push({ id: `ibscbs:${c.id}`, kind: 'classificacao_ibscbs', severity: ibsBlocking ? 'impeditivo' : 'atencao', company_id: c.id, company_name: c.legal_name, at: nowIso, message: (ibsBlocking ?? ibsWarning)!.mensagem, link: { kind: 'company', company_id: c.id, tab: 'servicos' } });
     // Reasons already shown as their own alert (expired certificate, IBS/CBS) are not repeated here.
-    const reasons = c.readiness.itens.filter(x => x.ok !== true && x.item !== 'classificacao_ibscbs' && !(certExpired && x.item === 'certificado'));
+    const reasons = c.readiness.itens.filter(x => c.readiness.pendencias.includes(x.item) && x.item !== 'classificacao_ibscbs' && !(certExpired && x.item === 'certificado'));
     if (!c.readiness.pronta_para_emitir && reasons.length) out.push({ id: `ready:${c.id}`, kind: 'empresa_sem_condicao', severity: 'impeditivo', company_id: c.id, company_name: c.legal_name, at: nowIso, message: `A empresa não pode emitir: ${reasons.map(r => r.mensagem.replace(/\.$/, '')).join('; ')}.`, link: { kind: 'company', company_id: c.id, tab: 'resumo' } });
   }
   for (const v of i.verifying) if (i.now - Date.parse(v.since) > VERIFYING_MINUTES * 60_000) out.push({ id: `verif:${v.id}`, kind: 'nota_em_verificacao', severity: 'atencao', company_id: v.company_id, company_name: name.get(v.company_id) ?? null, at: v.since, message: `Nota (DPS ${v.dps_number}) em verificação com o governo desde ${dateTimeBr(v.since)}. A notem continua consultando sem reenviar.`, link: { kind: 'invoice', id: v.id } });

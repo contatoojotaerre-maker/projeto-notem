@@ -1,7 +1,7 @@
 ---
 titulo: Emissão de notas
 ordem: 6
-atualizado: 2026-11-26
+atualizado: 2026-11-30
 descricao: Como emitir a NFS-e: pedido, tomador, resposta, numeração, reenvio seguro, consultas, XML e PDF.
 ---
 
@@ -12,6 +12,7 @@ Cancelamento, análise fiscal do cancelamento e substituição estão em [Cancel
 ## Regras gerais
 - **A nota sai no ambiente da chave.** Com a chave de homologação, a nota é de teste e não tem validade fiscal; com a de produção, é uma nota real.
 - **A empresa precisa estar pronta para emitir.** A notem confere isso antes de enviar, com o mesmo cálculo de [Consultar situação](op:consultarSituacao). Se faltar algo (certificado, configuração fiscal, serviço), a resposta é `422 EMPRESA_NAO_PRONTA` com as pendências em `detalhes`, e nada é enviado ao governo.
+- **Convênio municipal em homologação:** HTTP 404 com corpo vazio é inconclusivo. Apenas nesse caso, o município entra em `avisos`, não em `pendencias`, e não bloqueia `pronta_para_emitir` por esse motivo. A mensagem é: "Não foi possível confirmar os parâmetros de convênio deste município em homologação (HTTP 404). A resposta do governo não informa o motivo." Isso não confirma convênio nem garante que o governo aceitará a nota. As demais pendências continuam bloqueando; em produção, o município precisa estar verificado.
 - **Os erros mais comuns são recusados antes de gerar o número da nota.** Assim um dado errado não gasta um número. Nesses casos a resposta é `422 REGRA_DE_NEGOCIO`, com o campo e o motivo. As conferências são as mesmas que o governo faria:
   - o tomador não pode ser a própria empresa (E0202 — o CPF/CNPJ do tomador é igual ao da empresa emitente), seja o tomador informado no pedido ou o cadastrado;
   - a configuração fiscal precisa seguir as combinações aceitas pelo governo (veja [Configuração fiscal](configuracao-fiscal.md#tributos-aproximados-o-que-cada-situacao-aceita)); configurações antigas fora da regra não são alteradas sozinhas e bloqueiam a emissão até serem corrigidas;

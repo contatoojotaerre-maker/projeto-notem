@@ -1,13 +1,17 @@
 ---
 titulo: Histórico de mudanças
 ordem: 0
-atualizado: 2026-11-26
+atualizado: 2026-11-30
 descricao: Mudanças que afetam respostas da API /api/v1, da mais recente para a mais antiga.
 ---
 
 # Histórico de mudanças
 
 Mudanças que afetam respostas da API `/api/v1`, da mais recente para a mais antiga.
+
+## 30/11/2026 — Consulta de convênio inconclusiva em homologação
+- Apenas em homologação, HTTP 404 com corpo vazio na consulta municipal gera aviso `municipio`, sem bloquear `pronta_para_emitir` por esse motivo. Não confirma convênio nem significa ausência de convênio; `municipio.ok` continua falso, e `pendencias` é a lista dos bloqueios efetivos.
+- Produção continua exigindo município verificado. Todas as outras pendências e erros continuam bloqueando normalmente.
 
 ## 26/11/2026 — PIS/COFINS opcional por empresa
 - Configuração fiscal aceita PIS/COFINS opcional por empresa, com CST 99 e tipo de retenção 0. Essa escolha escreve o grupo nas novas DPS, sem base, alíquotas ou valores; não configura todas as empresas automaticamente.

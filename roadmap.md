@@ -1,6 +1,7 @@
-## Prioridade: plano B municipal — aguarda aprovação
+## Prioridade: plano B municipal — aprovado 30/11 18:01 UTC
 - [ ] Homologação: apenas 404 com corpo vazio vira aviso sem bloquear prontidão; produção e demais pendências preservadas
-- [ ] Testes compartilhados painel/API, documentação, relatório e publicação após aprovação do plano
+- [ ] Testes compartilhados painel/API, documentação, relatório e publicação autorizada
+- [ ] Depois do plano B publicado: executar C3, entregar relatório e aguardar aprovação antes de publicar C3
 - [x] Diagnóstico Sefin arquivado como especificação; não executar no transmissor
 - [x] Etapa A publicada: plataforma confirma 30/11/2026 14:46:55 UTC; documentação pública contém PIS/COFINS
 
