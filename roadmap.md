@@ -1,7 +1,8 @@
 ## Prioridade: plano B municipal — aprovado 30/11 18:01 UTC
-- [ ] Homologação: apenas 404 com corpo vazio vira aviso sem bloquear prontidão; produção e demais pendências preservadas
-- [ ] Testes compartilhados painel/API, documentação, relatório e publicação autorizada
-- [ ] Depois do plano B publicado: executar C3, entregar relatório e aguardar aprovação antes de publicar C3
+- [x] Homologação: apenas 404 com corpo vazio vira aviso sem bloquear prontidão; produção e demais pendências preservadas
+- [x] Plano B: 967 testes, documentação/prévia OK; publicado 30/11 18:05:16 UTC, orientação confirmada ao vivo
+- [x] C3 preparada: SQL auditado exclusivo, testes de limites/429 e transação com 2749 verificações; relatório
+- [ ] C3: ativar limites e registrar auditoria após aprovação do dono; aplicação no banco vale imediatamente
 - [x] Diagnóstico Sefin arquivado como especificação; não executar no transmissor
 - [x] Etapa A publicada: plataforma confirma 30/11/2026 14:46:55 UTC; documentação pública contém PIS/COFINS
 
@@ -10,8 +11,8 @@
 - [x] Plano aprovado com ajustes; uma etapa por vez, relatório e aprovação antes de cada publicação
 - [x] A: PIS/COFINS opcional 99/0 por empresa, retrato fiscal, documentação/regimes; destacar reenvio em todo PUT
 - [x] A: VistoCash permanece sem PIS/COFINS (1 configuração fiscal, 0 pares preenchidos); 945 testes, XSD e OpenAPI OK; relatório, sem publicar
-- [ ] A: teste transacional de papéis/isolamento no banco — primeira tentativa falhou; correção não executada (chamada cancelada). Fluxo autenticado real não verificado; publicação aguarda aprovação
-- [ ] C3 (após A): VistoCash PDF 60/min, geral chave/org 600/min, rajada 100/10s, concorrência PDF 2; relatório/aprovação
+- [x] A: teste transacional corrigido passou em 30/11; publicada 14:46:55 UTC, documentação pública confirmada. Fluxo autenticado real não verificado
+- [x] C3: VistoCash PDF 60/min, geral chave/org 600/min, rajada 100/10s, concorrência PDF 2 preparados/testados; ativação aguarda aprovação
 - [ ] B (após C3): classificação de falhas na notem e motivo técnico privado; relatório/aprovação
 - [ ] B: documento separado completo para o dono aplicar no transmissor (arquivos, mudanças, testes); não alterar transmissor/
 - [ ] C2 (após B): links PDF 30 dias no app.notemfiscal.com.br para cliente final, hash/revogação/proteção/docs; relatório/aprovação

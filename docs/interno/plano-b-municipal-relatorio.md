@@ -34,4 +34,4 @@ A exceção não garante autorização de emissão pelo governo e não converte 
 - `transmissor/` intocado. Diagnóstico Sefin permanece arquivado.
 
 ## Publicação
-Autorizada pelo proprietário em 30/11/2026 às 18:01 UTC. Confirmação final será acrescentada após a publicação. Etapa A já publicada: plataforma informou 30/11/2026 14:46:55.628938 UTC, e a documentação pública contém PIS/COFINS.
+Autorizada pelo proprietário em 30/11/2026 às 18:01 UTC. Publicação confirmada pela plataforma em **30/11/2026 18:05:16.310838 UTC**. Conferência externa em `https://docs.notemfiscal.com.br/guias/emissao`: mensagem exata do plano B presente no conteúdo servido, assim como PIS/COFINS. O fluxo autenticado da JR permanece não verificado. Etapa A já publicada: plataforma informou 30/11/2026 14:46:55.628938 UTC, e a documentação pública contém PIS/COFINS.
