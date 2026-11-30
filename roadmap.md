@@ -1,3 +1,9 @@
+## Prioridade: plano B municipal — aguarda aprovação
+- [ ] Homologação: apenas 404 com corpo vazio vira aviso sem bloquear prontidão; produção e demais pendências preservadas
+- [ ] Testes compartilhados painel/API, documentação, relatório e publicação após aprovação do plano
+- [x] Diagnóstico Sefin arquivado como especificação; não executar no transmissor
+- [x] Etapa A publicada: plataforma confirma 30/11/2026 14:46:55 UTC; documentação pública contém PIS/COFINS
+
 ## Integração VistoCash — aprovada 26/11; execução A → C3 → B → C2 → C1
 - [x] Investigação somente leitura: 404 municipal JR São João do Sul (26/11 01:48:07 UTC), endpoint oficial correto, corpo vazio, causa não comprovada; status/ID interno informados e orientação futura guardada, sem consulta externa
 - [x] Plano aprovado com ajustes; uma etapa por vez, relatório e aprovação antes de cada publicação
