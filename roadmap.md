@@ -14,7 +14,7 @@
 - [x] A: teste transacional corrigido passou em 30/11; publicada 14:46:55 UTC, documentação pública confirmada. Fluxo autenticado real não verificado
 - [x] C3: VistoCash PDF 60/min, geral chave/org 600/min, rajada 100/10s, concorrência PDF 2 preparados/testados; ativação aguarda aprovação
 - [x] B: 503 TRANSMISSAO_INDISPONIVEL no certificado, mensagens sem nome da plataforma, timeouts só certificado/convênio, 404 produção; 987 testes
-- [ ] B: publicar após aprovação do dono
+- [x] B publicada 30/11 19:50:04 UTC; docs públicas confirmadas
 - [x] B: documento separado completo para o dono aplicar no transmissor (arquivos, mudanças, testes); não alterar transmissor/
 - [ ] C2 (após B): links PDF 30 dias no app.notemfiscal.com.br para cliente final, hash/revogação/proteção/docs; relatório/aprovação
 - [ ] C1 (após C2): somente investigar certificado matriz/filiais e apresentar proposta antes de flexibilizar regras
