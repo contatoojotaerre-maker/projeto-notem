@@ -1,7 +1,7 @@
 ## Prioridade: plano B municipal — aprovado 30/11 18:01 UTC
 - [x] Homologação: apenas 404 com corpo vazio vira aviso sem bloquear prontidão; produção e demais pendências preservadas
 - [x] Plano B: 967 testes, documentação/prévia OK; publicado 30/11 18:05:16 UTC, orientação confirmada ao vivo
-- [x] C3 preparada: SQL auditado exclusivo, testes de limites/429 e transação com 2749 verificações; relatório
+- [x] C3 preparada: SQL auditado exclusivo, ensaio de auditoria/idempotência com rollback, 2749 verificações; 976 testes e relatório
 - [ ] C3: ativar limites e registrar auditoria após aprovação do dono; aplicação no banco vale imediatamente
 - [x] Diagnóstico Sefin arquivado como especificação; não executar no transmissor
 - [x] Etapa A publicada: plataforma confirma 30/11/2026 14:46:55 UTC; documentação pública contém PIS/COFINS

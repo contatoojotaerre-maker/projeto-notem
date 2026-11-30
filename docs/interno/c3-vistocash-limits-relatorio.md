@@ -28,7 +28,9 @@ Aumentar o teto não garante velocidade ou capacidade de gerar 60 PDFs/min: a co
 
 ## Evidências
 - Teste transacional executado com sucesso, sem erro: **2749 verificações dos limites de contagem** (nos dois ambientes, incluindo primeira requisição acima de cada teto), Retry-After válido, preservação de overrides não relacionados e concorrência 2 com liberação de slot. O script emite NOTICE `VISTOCASH_LIMITS_DATABASE_OK`; a ferramenta retornou `[]` sem erro e não exibiu o NOTICE.
-- Após o teste, leitura confirmou: `overrides_total=0`, `vistocash_overrides=0`, `temporary_counters=0`, `temporary_slots=0`. Nenhum ajuste temporário ficou ativo.
+- Ensaio adicional do SQL de ativação, com rollback: quatro valores corretos, auditoria anterior/posterior registrada uma única vez ao executar duas vezes; aprovado sem erro. Teste preservado em `src/test/vistocash-activation.database.sql` (pré-ativação).
+- Regressão final: **976 testes em 64 arquivos passaram**, incluindo OpenAPI e exemplos (18:13:48–18:14:14 UTC); prévia build OK.
+- Após o teste de contagem, leitura confirmou: `overrides_total=0`, `vistocash_overrides=0`, `temporary_counters=0`, `temporary_slots=0`. Nenhum ajuste temporário ficou ativo.
 - Testes focados de C3 e política: **30/30 passaram** em 30/11/2026 às 18:12:53 UTC.
 - Banco simulado: ultrapassar limite devolve **429 LIMITE_EXCEDIDO**, `Retry-After: 17` e `X-Request-Id`; terceiro PDF simultâneo devolve **429**, `Retry-After: 5`, sem executar o gerador.
 
