@@ -2,10 +2,10 @@
 
 ## Escopo e sequência
 
-1. Implementar **A — PIS/COFINS** e **B — tratamento do incidente na notem**, com testes e documentação.
-2. Implementar o **link de PDF de 30 dias** e os **limites exclusivos da VistoCash** conforme as propostas abaixo.
-3. Investigar certificado da matriz para filiais e entregar uma proposta separada, sem flexibilizar a validação atual.
-4. Entregar relatório com verificado/não verificado e aguardar autorização para publicar. Nenhuma emissão real, envio de certificado ou alteração de notas existentes faz parte da verificação deste plano.
+1. Executar e publicar uma etapa por vez, na ordem aprovada: **A → C3 → B → C2 → C1 (somente investigação)**.
+2. Cada etapa termina com relatório e aguarda aprovação do proprietário antes de publicar; não antecipar as próximas.
+3. Na etapa A, destacar que todo PUT deve reenviar `pis_cofins`; não configurar empresas da VistoCash pelo painel antes de o parceiro enviar o campo.
+4. Nenhuma emissão real, envio de certificado ou alteração de notas existentes faz parte da verificação deste plano.
 
 **Limite obrigatório:** não criar, editar, mover ou apagar arquivos em `transmissor/`, nem publicar o serviço Google Cloud Run. A parte B que exige mudanças nesse serviço será entregue como especificação para seu responsável executar fora deste projeto; não ficará declarada como implementada pela notem.
 

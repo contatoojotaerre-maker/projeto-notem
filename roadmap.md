@@ -1,7 +1,9 @@
 ## Integração VistoCash — aprovada 26/11; execução A → C3 → B → C2 → C1
+- [x] Investigação somente leitura: 404 municipal JR São João do Sul (26/11 01:48:07 UTC), endpoint oficial correto, corpo vazio, causa não comprovada; status/ID interno informados e orientação futura guardada, sem consulta externa
 - [x] Plano aprovado com ajustes; uma etapa por vez, relatório e aprovação antes de cada publicação
-- [ ] A: PIS/COFINS opcional 99/0 por empresa, retrato fiscal, documentação/regimes; destacar reenvio em todo PUT
-- [ ] A: não configurar pelo painel para VistoCash antes de o parceiro enviar o campo; testes e relatório, sem publicar
+- [x] A: PIS/COFINS opcional 99/0 por empresa, retrato fiscal, documentação/regimes; destacar reenvio em todo PUT
+- [x] A: VistoCash permanece sem PIS/COFINS (1 configuração fiscal, 0 pares preenchidos); 945 testes, XSD e OpenAPI OK; relatório, sem publicar
+- [ ] A: teste transacional de papéis/isolamento no banco — primeira tentativa falhou; correção não executada (chamada cancelada). Fluxo autenticado real não verificado; publicação aguarda aprovação
 - [ ] C3 (após A): VistoCash PDF 60/min, geral chave/org 600/min, rajada 100/10s, concorrência PDF 2; relatório/aprovação
 - [ ] B (após C3): classificação de falhas na notem e motivo técnico privado; relatório/aprovação
 - [ ] B: documento separado completo para o dono aplicar no transmissor (arquivos, mudanças, testes); não alterar transmissor/
