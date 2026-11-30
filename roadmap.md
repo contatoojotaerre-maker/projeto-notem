@@ -6,7 +6,12 @@
 - [x] Diagnóstico Sefin arquivado como especificação; não executar no transmissor
 - [x] Etapa A publicada: plataforma confirma 30/11/2026 14:46:55 UTC; documentação pública contém PIS/COFINS
 
-## Integração VistoCash — aprovada 26/11; execução A → C3 → B → C2 → C1
+## Pedido de 30/11 23:18 UTC — somente investigação/documentos
+- [x] C1: relatório entregue com base normativa e bloqueios coordenados; aceitação real não verificada, nenhuma flexibilização aplicada
+- [x] Parágrafo de homologação preparado para aprovação, sem alterar o guia publicado
+- [ ] Segurança: nova verificação de banco/dependências e análise aprofundada; resultado final aguarda conclusão da ferramenta
+
+## Integração VistoCash — aprovada 26/11; C2 suspensa em 30/11
 - [x] Investigação somente leitura: 404 municipal JR São João do Sul (26/11 01:48:07 UTC), endpoint oficial correto, corpo vazio, causa não comprovada; status/ID interno informados e orientação futura guardada, sem consulta externa
 - [x] Plano aprovado com ajustes; uma etapa por vez, relatório e aprovação antes de cada publicação
 - [x] A: PIS/COFINS opcional 99/0 por empresa, retrato fiscal, documentação/regimes; destacar reenvio em todo PUT
@@ -16,8 +21,8 @@
 - [x] B: 503 TRANSMISSAO_INDISPONIVEL no certificado, mensagens sem nome da plataforma, timeouts só certificado/convênio, 404 produção; 987 testes
 - [x] B publicada 30/11 19:50:04 UTC; docs públicas confirmadas
 - [x] B: documento separado completo para o dono aplicar no transmissor (arquivos, mudanças, testes); não alterar transmissor/
-- [ ] C2 (após B): links PDF 30 dias no app.notemfiscal.com.br para cliente final, hash/revogação/proteção/docs; relatório/aprovação
-- [ ] C1 (após C2): somente investigar certificado matriz/filiais e apresentar proposta antes de flexibilizar regras
+- [ ] C2 suspensa por decisão do dono: VistoCash já compartilha PDFs por 30 dias; aguardar primeiro teste real e nova instrução
+- [x] C1: investigação e proposta entregues em 30/11; nenhuma flexibilização aplicada
 
 ## Novo visual do painel (neon/vidro) — aprovado 17/11
 - [x] Cores e efeitos presos ao painel (docs intacta, com teste)
