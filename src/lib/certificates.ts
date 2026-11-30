@@ -64,6 +64,7 @@ export function agreementUnavailableMessage(status:number|null|undefined,message
 }
 
 export const SANDBOX_AGREEMENT_404_WARNING = 'Não foi possível confirmar os parâmetros de convênio deste município em homologação (HTTP 404). A resposta do governo não informa o motivo.';
+export const PRODUCTION_AGREEMENT_404_MESSAGE = 'O governo não retornou os parâmetros de convênio deste município (HTTP 404). Confirme se o município aderiu à NFS-e Nacional.';
 /** An actual empty government 404 is inconclusive, not a successful verification. */
 export function agreementWarning(environment: 'production' | 'sandbox', query: { http_status: number | null; response_body: string | null; error_code: string | null } | null | undefined): string | null {
   return environment === 'sandbox' && query?.http_status === 404 && !query.error_code && (query.response_body === null || query.response_body.trim() === '') ? SANDBOX_AGREEMENT_404_WARNING : null;

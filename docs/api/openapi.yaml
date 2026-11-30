@@ -1624,6 +1624,8 @@ paths:
 
         O certificado anterior continua valendo até o novo ser aceito, então uma troca recusada não interrompe as emissões. Quando o arquivo é recusado, a resposta 422 diz o motivo: senha errada, certificado vencido, sem chave privada ou de outro CNPJ.
 
+        Se o serviço de transmissão estiver fora do ar, a resposta é 503 TRANSMISSAO_INDISPONIVEL: nada é gravado e o certificado anterior continua valendo. Tente de novo após o tempo indicado em Retry-After.
+
         O arquivo e a senha nunca são devolvidos nem registrados.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
@@ -1697,6 +1699,21 @@ paths:
           headers:
             X-Request-Id:
               $ref: "#/components/headers/XRequestId"
+        "503":
+          description: TRANSMISSAO_INDISPONIVEL — serviço de transmissão indisponível; nada foi gravado. Tente de novo após Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+            X-Request-Id:
+              $ref: "#/components/headers/XRequestId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              examples:
+                erroTransmissao:
+                  $ref: "#/components/examples/ErroTransmissao"
   /empresas/{id}/servicos:
     parameters:
       - $ref: "#/components/parameters/EmpresaId"
@@ -5580,6 +5597,16 @@ components:
         erro:
           codigo: CERTIFICADO_SENHA_OU_ARQUIVO_INVALIDO
           mensagem: Senha incorreta ou arquivo inválido.
+          detalhes: []
+          codigo_governo: null
+          mensagem_governo: null
+        id_requisicao: req_3f2a9c1e5b7d4e6f8a0b1c2d3e4f5a6b
+    ErroTransmissao:
+      summary: Serviço de transmissão indisponível
+      value:
+        erro:
+          codigo: TRANSMISSAO_INDISPONIVEL
+          mensagem: O serviço de transmissão está temporariamente indisponível. Nada foi gravado; tente novamente em alguns instantes.
           detalhes: []
           codigo_governo: null
           mensagem_governo: null

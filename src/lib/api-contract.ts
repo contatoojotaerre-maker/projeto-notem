@@ -3,7 +3,7 @@
 import { z, email as zEmail } from './validation';
 import { DEFAULT_IBSCBS_REQUIRED_FROM, IBSCBS_REGIME_LABELS, allowedIbsCbsRegimes, ibsCbsMissingMessage, ibsCbsPendingWarning, serviceIbsCbsIssues, serviceNeedsReview, todayBr, type IbsCbsClassification, type ServiceIbsCbs } from './ibscbs';
 import { fiscalSchema, specialTaxRuleError, validReadinessCertificate } from './fiscal';
-import { agreementUnavailableMessage, agreementWarning, certificateSituation } from './certificates';
+import { PRODUCTION_AGREEMENT_404_MESSAGE, agreementUnavailableMessage, agreementWarning, certificateSituation } from './certificates';
 import { isValidCnpj, digits, normalizeCnpj } from './notem';
 import { PIS_COFINS_UNSUPPORTED, parsePisCofins, pisCofinsFromColumns } from './pis-cofins';
 
@@ -21,11 +21,12 @@ const pctIn = z.string().regex(/^\d{1,3}(\.\d{1,2})?$/, 'Use texto com ponto dec
 // ---------- Errors ----------
 export type Detail = { campo: string; mensagem: string };
 export class ApiFailure extends Error { constructor(public status: number, public code: string, public userMessage: string, public details: Detail[] = [], public headers: Record<string, string> = {}) { super(code); } }
+export const TRANSMISSOR_UNAVAILABLE_MESSAGE = 'O serviço de transmissão está temporariamente indisponível. Nada foi gravado; tente novamente em alguns instantes.';
 export const defaultMessages: Record<string, string> = {
   AUTENTICACAO_INVALIDA: 'Chave de acesso inválida.', REQUISICAO_INVALIDA: 'Requisição inválida. Confira os campos enviados.', SEM_PERMISSAO: 'A integração não pode fazer esta operação.',
   NAO_ENCONTRADO: 'Recurso não encontrado.', CONFLITO: 'O estado atual não permite esta operação.', IDEMPOTENCIA_CONFLITO: 'Esta Idempotency-Key já foi usada com outro conteúdo.',
   REGRA_DE_NEGOCIO: 'Os dados violam uma regra de negócio.', LIMITE_EXCEDIDO: 'Muitas requisições. Aguarde e tente novamente.', GOVERNO_INDISPONIVEL: 'O serviço do governo está indisponível. Tente novamente em instantes.',
-  ERRO_INTERNO: 'Falha interna da notem. Tente novamente com a mesma Idempotency-Key.', METODO_NAO_PERMITIDO: 'Método não permitido.',
+  ERRO_INTERNO: 'Falha interna. Tente novamente em instantes.', TRANSMISSAO_INDISPONIVEL: TRANSMISSOR_UNAVAILABLE_MESSAGE, METODO_NAO_PERMITIDO: 'Método não permitido.',
   EMPRESA_DUPLICADA: 'Já existe uma empresa com este CNPJ nesta organização.', ID_EXTERNO_DUPLICADO: 'Já existe um recurso com este id_externo nesta organização.', CNPJ_IMUTAVEL: 'O CNPJ não pode ser alterado porque a empresa já tem certificado ou série.',
   EMPRESA_POSSUI_HISTORICO: 'A empresa já usou numeração de DPS e não pode ser excluída. Use ativa: false para desativá-la.',
   CERTIFICADO_SENHA_OU_ARQUIVO_INVALIDO: 'Senha incorreta ou arquivo inválido.', CERTIFICADO_SEM_CHAVE_PRIVADA: 'O arquivo não contém a chave privada (não é um A1).', CERTIFICADO_VENCIDO: 'Este certificado está vencido.',
@@ -225,7 +226,7 @@ export function computeReadiness(env: Env, i: ReadinessInput, now = Date.now()) 
     let msg: unknown = null; try { msg = q.response_body ? (JSON.parse(q.response_body) as { mensagem?: unknown }).mensagem : null; } catch { msg = null; }
     const unavailable = agreementUnavailableMessage(q.http_status, msg, env);
     const ok = !q.error_code && q.http_status === 200;
-    municipio = { item: 'municipio', ok, verificado_em: isoBr(q.created_at), mensagem: municipalWarning ?? (ok ? 'Município atendido pelo emissor nacional.' : unavailable ? `${unavailable}.` : q.error_code ? 'Não foi possível verificar o município. Tente novamente.' : `O governo respondeu com status HTTP ${q.http_status}.`) };
+    municipio = { item: 'municipio', ok, verificado_em: isoBr(q.created_at), mensagem: municipalWarning ?? (env === 'production' && q.http_status === 404 && !q.error_code && !(q.response_body ?? '').trim() ? PRODUCTION_AGREEMENT_404_MESSAGE : ok ? 'Município atendido pelo emissor nacional.' : unavailable ? `${unavailable}.` : q.error_code ? 'Não foi possível verificar o município. Tente novamente.' : `O governo respondeu com status HTTP ${q.http_status}.`) };
   }
   const itens: ReadinessItem[] = [
     { item: 'empresa_ativa', ok: i.company.active, mensagem: i.company.active ? 'Empresa ativa.' : 'Empresa desativada.' },

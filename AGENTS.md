@@ -50,3 +50,5 @@
 - Password creation screens share one rule module (password-rule.ts) and login-service errors reach users only through auth-messages.ts (codes/reasons, never service text), so every screen enforces and words refusals identically.
 - `public/brand/email/notem-logo-email.png` is the fixed logo URL of Supabase e-mail templates: never rename/move/remove; `/brand/` stays public (no login/redirect, not docs-routed); size test-enforced.
 - System health: limits in `health-policy.ts`; own OIDC Scheduler job; public ping shows only freshness; government-call samples are written after the response, so monitoring never delays fiscal work.
+
+- Transmissor communication failures on certificate upload return 503 TRANSMISSAO_INDISPONIVEL with Retry-After; public messages never name the platform (partners show them to end customers); issuance/event timeouts are fixed by the fiscal flow and must not change with other routes.

@@ -40,21 +40,38 @@ async function identityToken(audience: string, sa: { client_email: string; priva
   return body.id_token;
 }
 
-export async function callTransmissor<T>(path: '/v1/certificados/preparar' | '/v1/municipios/convenio' | '/v1/nfse/emitir' | '/v1/dps/consultar' | '/v1/nfse/consultar' | '/v1/nfse/evento' | '/v1/nfse/evento/consultar' | '/v1/adn/dfe' | '/v1/adn/eventos', payload: unknown): Promise<T> {
+export type TransmissorPath = '/v1/certificados/preparar' | '/v1/municipios/convenio' | '/v1/nfse/emitir' | '/v1/dps/consultar' | '/v1/nfse/consultar' | '/v1/nfse/evento' | '/v1/nfse/evento/consultar' | '/v1/adn/dfe' | '/v1/adn/eventos';
+/** Per-route limits. Issuance/events (22 s) and status queries (12 s) are fixed by the fiscal flow; Etapa B only set certificate (30 s) and agreement (20 s). */
+export function transmissorTimeoutMs(path: TransmissorPath) {
+  switch (path) {
+    case '/v1/nfse/emitir': case '/v1/nfse/evento': return 22_000;
+    case '/v1/dps/consultar': case '/v1/nfse/consultar': case '/v1/nfse/evento/consultar': return 12_000;
+    case '/v1/adn/dfe': return 30_000;
+    case '/v1/adn/eventos': return 15_000;
+    case '/v1/certificados/preparar': return 30_000;
+    case '/v1/municipios/convenio': return 20_000;
+  }
+}
+/** One private technical line per failure: route, kind, HTTP status and duration. Never bodies, certificates or envelopes. */
+export function transmissorFailureLine(path: string, kind: 'rede' | 'tempo' | 'credencial' | 'status', status: number | null, ms: number) { return `TRANSMISSOR_FALHA rota=${path} tipo=${kind} status=${status ?? '-'} ms=${ms}`; }
+function logFailure(path: string, kind: 'rede' | 'tempo' | 'credencial' | 'status', status: number | null, started: number) { console.error(transmissorFailureLine(path, kind, status, Date.now() - started)); }
+
+export async function callTransmissor<T>(path: TransmissorPath, payload: unknown): Promise<T> {
+  const started = Date.now();
   const { url, sa } = config();
   const token = await identityToken(url, sa);
   let res: Response;
   try {
-    res = await fetch(`${url}${path}`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(path==='/v1/adn/dfe'?30_000:path==='/v1/adn/eventos'?15_000:path==='/v1/nfse/emitir'||path==='/v1/nfse/evento'?22_000:path==='/v1/dps/consultar'||path==='/v1/nfse/consultar'||path==='/v1/nfse/evento/consultar'?12_000:40_000),redirect:'manual' });
-  } catch { console.error('transmissor: unreachable', path); throw new TransmissorError('INDISPONIVEL'); }
-  if (res.status === 401 || res.status === 403) { cachedToken = null; console.error('transmissor: auth status', res.status); throw new TransmissorError('CREDENCIAL', res.status); }
+    res = await fetch(`${url}${path}`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(transmissorTimeoutMs(path)),redirect:'manual' });
+  } catch (e) { logFailure(path, e instanceof Error && e.name === 'TimeoutError' ? 'tempo' : 'rede', null, started); throw new TransmissorError('INDISPONIVEL'); }
+  if (res.status === 401 || res.status === 403) { cachedToken = null; logFailure(path, 'credencial', res.status, started); throw new TransmissorError('CREDENCIAL', res.status); }
   if (res.status === 400 || res.status === 422) {
     const body = await res.json().catch(() => ({})) as { erro?: string; codigo?: string; detail?: { erro?: string } | string };
     const code = body.erro ?? body.codigo ?? (typeof body.detail === 'object' ? body.detail?.erro : body.detail) ?? 'REQUISICAO_INVALIDA';
     console.error('transmissor: business error', path, res.status, code);
     throw new TransmissorError(String(code), res.status);
   }
-  if (!res.ok) { console.error('transmissor: status', path, res.status); throw new TransmissorError('INDISPONIVEL', res.status); }
+  if (!res.ok) { logFailure(path, 'status', res.status, started); throw new TransmissorError('INDISPONIVEL', res.status); }
   const body = await res.json() as T;
   noteGovernmentCall(path, payload, body);
   return body;

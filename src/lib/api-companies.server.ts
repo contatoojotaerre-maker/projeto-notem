@@ -90,6 +90,8 @@ export function decodeCertificate(b64: string) {
   if (bin.length > MAX_CERTIFICATE_BYTES) throw fail(400, 'REQUISICAO_INVALIDA', [{ campo: 'arquivo_base64', mensagem: 'O arquivo pode ter no máximo 100 KB.' }]);
   return btoa(bin);
 }
+/** Communication/credential/5xx failure of the transmissor: nothing was stored (certificate is written only after success; 5xx releases the idempotency key). */
+export function transmissorUnavailable() { const e = fail(503, 'TRANSMISSAO_INDISPONIVEL'); e.headers = { 'Retry-After': '30' }; return e; }
 export async function postCertificate(ctx: ApiCtx): Promise<ApiResult> {
   const c = await loadCompany(ctx); const v = parseBody(certificateIn, ctx.body); const pfx = decodeCertificate(v.arquivo_base64);
   const { callTransmissor, TransmissorError } = await import('./transmissor.server');
@@ -97,7 +99,7 @@ export async function postCertificate(ctx: ApiCtx): Promise<ApiResult> {
   type Prepared = { metadados: { titular: string; cnpj: string; emissor: string; numero_serie: string; valido_de: string; valido_ate: string }; envelope: { versao_chave: string; nonce: string; dados: string } };
   let prepared: Prepared;
   try { prepared = await callTransmissor<Prepared>('/v1/certificados/preparar', { organizacao_id: c.organization_id, empresa_id: c.id, cnpj_esperado: c.cnpj, pfx_base64: pfx, senha: v.senha }); }
-  catch (e) { const code = e instanceof TransmissorError ? e.code : 'INDISPONIVEL'; await audit(code); const mapped = transmissorToContract[code]; if (mapped) throw fail(422, mapped); throw new Error('TRANSMISSOR_UNAVAILABLE'); }
+  catch (e) { const code = e instanceof TransmissorError ? e.code : 'INDISPONIVEL'; await audit(code); const mapped = transmissorToContract[code]; if (mapped) throw fail(422, mapped); throw transmissorUnavailable(); }
   const m = prepared.metadados;
   const r = await ctx.db.rpc('replace_company_certificate', { _company_id: c.id, _organization_id: c.organization_id, _user_id: ctx.actor, _holder: m.titular, _cnpj: m.cnpj, _issuer: m.emissor, _serial: m.numero_serie, _valid_from: m.valido_de, _valid_until: m.valido_ate, _key_version: prepared.envelope.versao_chave, _nonce: prepared.envelope.nonce, _data: prepared.envelope.dados });
   if (r.error) { await audit('ERRO_GRAVACAO'); if (/CNPJ/.test(r.error.message)) throw fail(422, 'CERTIFICADO_CNPJ_DIVERGENTE'); throw new Error('CERT_WRITE_FAILED'); }

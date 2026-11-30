@@ -40,7 +40,8 @@ Todo erro tem **sempre** o mesmo formato:
 | 422 | `REJEITADO_GOVERNO` | o governo recusou (ver `codigo_governo`) |
 | 429 | `LIMITE_EXCEDIDO` | muitas requisições; aguarde (cabeçalho `Retry-After`) |
 | 502/503 | `GOVERNO_INDISPONIVEL` | serviço do governo fora do ar ou lento |
-| 500 | `ERRO_INTERNO` | falha da notem; tente novamente com a mesma `Idempotency-Key` |
+| 503 | `TRANSMISSAO_INDISPONIVEL` | serviço de transmissão fora do ar ao enviar o certificado; nada foi gravado, tente de novo após `Retry-After` |
+| 500 | `ERRO_INTERNO` | falha interna; tente novamente em instantes (na emissão e nos eventos, use a mesma `Idempotency-Key`) |
 
 Códigos específicos de cada rota (ex.: `CERTIFICADO_VENCIDO`) são documentados na própria rota.
 

@@ -9,6 +9,12 @@ descricao: Mudanças que afetam respostas da API /api/v1, da mais recente para a
 
 Mudanças que afetam respostas da API `/api/v1`, da mais recente para a mais antiga.
 
+## 30/11/2026 — Falhas do serviço de transmissão
+
+- `POST /empresas/{id}/certificado`: se o serviço de transmissão estiver fora do ar, a resposta passa a ser 503 `TRANSMISSAO_INDISPONIVEL` com `Retry-After: 30` (antes: 500 `ERRO_INTERNO`). Nada é gravado e o certificado anterior continua valendo.
+- `ERRO_INTERNO` passa a dizer "Falha interna. Tente novamente em instantes."
+- Situação da empresa em produção: consulta de convênio com HTTP 404 sem corpo mostra uma mensagem explicativa; o item continua pendente.
+
 ## 30/11/2026 — Consulta de convênio inconclusiva em homologação
 - Apenas em homologação, HTTP 404 com corpo vazio na consulta municipal gera aviso `municipio`, sem bloquear `pronta_para_emitir` por esse motivo. Não confirma convênio nem significa ausência de convênio; `municipio.ok` continua falso, e `pendencias` é a lista dos bloqueios efetivos.
 - Produção continua exigindo município verificado. Todas as outras pendências e erros continuam bloqueando normalmente.

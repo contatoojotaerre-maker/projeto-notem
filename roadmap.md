@@ -2,7 +2,7 @@
 - [x] Homologação: apenas 404 com corpo vazio vira aviso sem bloquear prontidão; produção e demais pendências preservadas
 - [x] Plano B: 967 testes, documentação/prévia OK; publicado 30/11 18:05:16 UTC, orientação confirmada ao vivo
 - [x] C3 preparada: SQL auditado exclusivo, ensaio de auditoria/idempotência com rollback, 2749 verificações; 976 testes e relatório
-- [ ] C3: ativar limites e registrar auditoria após aprovação do dono; aplicação no banco vale imediatamente
+- [x] C3 ativada 30/11 19:43:22 UTC; quatro linhas e auditoria conferidas
 - [x] Diagnóstico Sefin arquivado como especificação; não executar no transmissor
 - [x] Etapa A publicada: plataforma confirma 30/11/2026 14:46:55 UTC; documentação pública contém PIS/COFINS
 
@@ -13,8 +13,9 @@
 - [x] A: VistoCash permanece sem PIS/COFINS (1 configuração fiscal, 0 pares preenchidos); 945 testes, XSD e OpenAPI OK; relatório, sem publicar
 - [x] A: teste transacional corrigido passou em 30/11; publicada 14:46:55 UTC, documentação pública confirmada. Fluxo autenticado real não verificado
 - [x] C3: VistoCash PDF 60/min, geral chave/org 600/min, rajada 100/10s, concorrência PDF 2 preparados/testados; ativação aguarda aprovação
-- [ ] B (após C3): classificação de falhas na notem e motivo técnico privado; relatório/aprovação
-- [ ] B: documento separado completo para o dono aplicar no transmissor (arquivos, mudanças, testes); não alterar transmissor/
+- [x] B: 503 TRANSMISSAO_INDISPONIVEL no certificado, mensagens sem nome da plataforma, timeouts só certificado/convênio, 404 produção; 987 testes
+- [ ] B: publicar após aprovação do dono
+- [x] B: documento separado completo para o dono aplicar no transmissor (arquivos, mudanças, testes); não alterar transmissor/
 - [ ] C2 (após B): links PDF 30 dias no app.notemfiscal.com.br para cliente final, hash/revogação/proteção/docs; relatório/aprovação
 - [ ] C1 (após C2): somente investigar certificado matriz/filiais e apresentar proposta antes de flexibilizar regras
 
