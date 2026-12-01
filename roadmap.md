@@ -1,10 +1,11 @@
 ## E1235 / NT 009 releases — pedido de 01/12 00:13 UTC
 - [x] Data de produção nt009r1 alterada 01/12→07/12 00:00 Brasília (auditada, 00:11:43 UTC)
 - [x] Medir viabilidade da validação XSD no Worker: viável no workerd com libxml2-wasm 0.7.2 adaptado; build de publicação não verificado
-- [ ] Perfis nt009r2 (indDest na raiz) e nt009r4 (Simples); homologação já, produção 07/12
-- [ ] Leitura de chave tolerante ao release 3 (série + 4 alfanuméricos) antes de 07/12
-- [ ] Conversão, trava XSD antes do envio e testes; relatório antes de publicar
-- [ ] Trava: DPS inválida = não enviada (sem número quando possível); validador indisponível = envia e alerta na Saúde/e-mail com contagem; testes das duas situações
+- [x] Perfis nt009r2 (indDest na raiz) e nt009r4 (Simples); homologação já, produção 07/12
+- [x] Leitura de chave tolerante ao release 3 (TS + SQL); recheck do portal até 07/12 para nova NT009/XSD
+- [x] Conversão, trava XSD antes do envio e testes (1009 passando); build de publicação validado no runtime local dos Workers
+- [ ] Publicar — aguarda aprovação do dono
+- [x] Trava: DPS inválida = não enviada (sem número quando possível); validador indisponível = envia e alerta na Saúde/e-mail com contagem; testes das duas situações
 - [ ] Após publicar: avisar para refazer emissão de teste da JR (novo id_externo e chave)
 
 ## Prioridade: plano B municipal — aprovado 30/11 18:01 UTC

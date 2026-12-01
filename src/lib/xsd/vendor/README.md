@@ -6,4 +6,4 @@ Patches, both needed because Cloudflare Workers forbid compiling WebAssembly fro
    `globalThis.__xmlWrap` (`w_ii.wasm`, `w_iiii.wasm`, `w_vii.wasm`, bytes identical to the ones Emscripten generates).
 2. `libxml2.mjs`: instantiates the precompiled `libxml2.wasm` given in `globalThis.__notemLibxml2`.
 `libxml2.wasm` is the module that was embedded in the original package (818 810 bytes).
-Only `src/lib/dps-xsd.server.ts` imports this folder. Update only by repeating both patches on a new release.
+Only `src/lib/dps-xsd.server.ts` imports this folder; it sets Symbol.metadata/Symbol.dispose itself because the build drops the side-effect-only shim imports (package.json sideEffects: false). Update only by repeating both patches on a new release.

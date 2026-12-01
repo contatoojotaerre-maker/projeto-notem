@@ -27,7 +27,7 @@ const body = { empresa_id: ids.company_id, servico_id: ids.profile_id, valores: 
 afterEach(() => { vi.useRealTimers(); });
 
 describe('Classificação IBS/CBS pendente antes de 01/01/2027', () => {
-  it('aviso aparece, empresa continua pronta, emissão segue com uma única reserva e DPS sem o grupo (XSD release 1)', async () => {
+  it('aviso aparece, empresa continua pronta, emissão segue com uma única reserva e DPS sem o grupo (XSD release 2)', async () => {
     vi.useFakeTimers({ now: Date.parse('2026-11-15T15:00:00Z'), toFake: ['Date'] });
     const f = issuanceDb('2026-11-15T12:00:00Z');
     const { readiness } = await loadReadiness(f.db, ids.company_id, 'sandbox');
@@ -39,7 +39,7 @@ describe('Classificação IBS/CBS pendente antes de 01/01/2027', () => {
     expect(reservations.map(c => c.name)).toEqual(['create_invoice_request']);
     const xml = (reservations[0]!.args['_payload'] as { unsigned_dps_xml: string }).unsigned_dps_xml;
     expect(xml).toContain('<dCompet>2026-11-15</dCompet>'); expect(xml).not.toContain('IBSCBS');
-    const dir = mkdtempSync(join(tmpdir(), 'ibscbs-antes-')); try { const p = join(dir, 'dps.xml'); writeFileSync(p, xml); expect(execFileSync('python3', ['src/test/validate-dps-xsd.py', '--layout=nt009r1', p], { encoding: 'utf8' })).toContain('NT 009 release 1, oficial'); } finally { rmSync(dir, { recursive: true, force: true }); }
+    const dir = mkdtempSync(join(tmpdir(), 'ibscbs-antes-')); try { const p = join(dir, 'dps.xml'); writeFileSync(p, xml); expect(execFileSync('python3', ['src/test/validate-dps-xsd.py', '--layout=nt009r2', p], { encoding: 'utf8' })).toContain('NT 009 release 2, oficial'); } finally { rmSync(dir, { recursive: true, force: true }); }
   });
   it('a partir de 01/01/2027 a mesma emissão é recusada com 422 antes de numerar', async () => {
     vi.useFakeTimers({ now: Date.parse('2027-01-04T15:00:00Z'), toFake: ['Date'] });

@@ -8,6 +8,7 @@ import { fixture } from './dps-fixtures';
 import { xmlStore } from './fake-db';
 import type { Invoice } from '../lib/invoices';
 
+vi.mock('../lib/dps-xsd.server',()=>({validateDpsXsd:vi.fn(async()=>({status:'valid'})),recordXsdBypass:vi.fn(),xsdPreflightRefusal:vi.fn(async()=>null),DPS_XSD_INVALID_MESSAGE:'x'})); // schema check covered in dps-xsd/dps-layout tests
 vi.mock('../lib/government-calls.server', () => ({ recordGovernmentCall: vi.fn() }));
 vi.mock('../lib/readiness.server', () => ({ refreshReadiness: vi.fn(async () => {}) }));
 
@@ -35,7 +36,7 @@ const ids = { company_id: '10000000-0000-4000-8000-000000000001', organization_i
 const invoice = () => ({ id: '10000000-0000-4000-8000-000000000009', ...ids, integration_id: '10000000-0000-4000-8000-000000000008', environment: 'sandbox', status: 'processing', dispatch_state: 'sending', claim_token: 'token', dps_id: buildDps(fixture(), 'nt009r1').id, dps_number: 1, dps_series: 1, created_by: 'actor', sent_values: { servico: '150.00' }, service_snapshot: { withholding: 1 }, provider_snapshot: { cnpj: '11222333000181' }, verification_started_at: '2026-11-14T18:00:00Z', emitted_at: '2026-11-14T18:00:00Z', request_hash: 'hash' }) as unknown as Invoice;
 const xml = `<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse"><infNFSe Id="NFS${'1'.repeat(50)}"><nNFSe>123</nNFSe><dhProc>2026-11-14T15:00:00-03:00</dhProc><valores><vBC>150.00</vBC><pAliqAplic>2.00</pAliqAplic><vISSQN>3.00</vISSQN><vLiq>147.00</vLiq></valores>${buildDps(fixture(), 'nt009r1').xml.replace('<?xml version="1.0" encoding="UTF-8"?>', '')}</infNFSe></NFSe>`;
 function fakeDb(i = invoice()) {
-  const x = xmlStore(); x.seed('invoices', i.id, 'unsigned_dps', buildDps(fixture(), 'nt009r1').xml);
+  const x = xmlStore(); x.seed('invoices', i.id, 'unsigned_dps', buildDps(fixture(), 'nt009r2').xml);
   const builder = { select: () => builder, eq: () => builder, single: async () => ({ data: i, error: null }), maybeSingle: async () => ({ data: { key_version: '1', nonce: 'opaque', data: 'opaque' }, error: null }), insert: async () => ({ error: null }) };
   const db = { storage: x.storage, from: vi.fn((t: string) => t === 'fiscal_xml_files' ? x.refsQuery() : builder), rpc: vi.fn(async (name: string, args: Record<string, unknown>) => { if (name === 'claim_invoice_dispatch') return { data: [i], error: null }; return { data: { ...i, ...(args['_patch'] as object) }, error: null }; }) };
   return db as never;

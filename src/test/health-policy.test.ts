@@ -125,3 +125,18 @@ describe('Destinatários e vigia externo', () => {
     expect(HEALTH_LIMITS.pingMaxMinutes).toBe(15);
   });
 });
+
+describe('Validação XSD da DPS', () => {
+  const ping = { ok: true, ms: 120, version: '5' };
+  it('sem emissões sem validação: ok', () => {
+    const r = evaluateHealth({ snapshot: snapshot({ xsd_bypass: { production: { day: 0, last_at: null, last_reason: null } } }), ping, previous: null, now: NOW });
+    expect(r.blocks.find(b => b.id === 'validacao_xsd')!.state).toBe('ok'); expect(r.problems).toEqual([]);
+  });
+  it('validador indisponível: problema com a contagem, e-mail de problema aos destinatários', () => {
+    const r = evaluateHealth({ snapshot: snapshot({ xsd_bypass: { sandbox: { day: 3, last_at: iso(10 * MIN), last_reason: 'LIBXML2_WASM_AUSENTE' } } }), ping, previous: null, now: NOW });
+    const p = r.problems.find(x => x.key === 'validacao_xsd:sandbox')!;
+    expect(p.detail).toContain('3 emissão(ões)'); expect(p.detail).toContain('o governo continua validando');
+    expect(r.blocks.find(b => b.id === 'validacao_xsd')!.items.find(i => i.state === 'problema')?.text).toContain('3 emissões sem validação');
+    const plan = planAlerts([], r.problems, NOW, true); expect(plan.emails.problema?.map(e => e.key)).toEqual(['validacao_xsd:sandbox']);
+  });
+});

@@ -1,13 +1,19 @@
 ---
 titulo: Histórico de mudanças
 ordem: 0
-atualizado: 2026-11-30
+atualizado: 2026-12-01
 descricao: Mudanças que afetam respostas da API /api/v1, da mais recente para a mais antiga.
 ---
 
 # Histórico de mudanças
 
 Mudanças que afetam respostas da API `/api/v1`, da mais recente para a mais antiga.
+
+## 01/12/2026 — Leiaute da NT 009 (release 2) e conferência do esquema
+
+- Homologação passa a usar o leiaute do release 2 da NT 009, em vigor no ambiente de testes do governo desde 24/11/2026. Produção muda para ele em 07/12/2026, data oficial. Nenhum campo da API muda.
+- `POST /notas`: antes de reservar o número, a DPS é conferida com o esquema oficial do ambiente. Se não passar, a resposta é 422 `REGRA_DE_NEGOCIO` (campo `nota`) com a mensagem "A DPS não atende ao esquema oficial da NFS-e em vigor neste ambiente. Nada foi enviado ao governo e nenhum número foi usado."
+- Chaves de acesso no novo formato do governo (série da DPS mais 4 letras ou números antes do dígito verificador) são aceitas em consultas e filtros.
 
 ## 30/11/2026 — Falhas do serviço de transmissão
 

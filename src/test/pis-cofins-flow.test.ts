@@ -64,12 +64,12 @@ describe('PIS/COFINS: retrato fiscal da nota', () => {
     expect(saved['fiscal_snapshot']).toMatchObject({ pis_cofins_cst: '99', pis_cofins_withholding_type: '0' });
     const input = saved['dps_input'] as DpsInput;
     expect(input.fiscal.pisCofins).toEqual(pair);
-    const before = buildDps({ ...input, number: '1' }, 'nt009r1').xml;
+    const before = buildDps({ ...input, number: '1' }, 'nt009r2').xml;
     const file = saved['unsigned_dps_file'] as { path: string; sha256: string };
     expect(await f.read(file)).toBe(before);
     fiscal.pis_cofins_cst = ''; fiscal.pis_cofins_withholding_type = '';
     expect(saved['fiscal_snapshot']).toMatchObject({ pis_cofins_cst: '99', pis_cofins_withholding_type: '0' });
-    expect(buildDps({ ...input, number: '1' }, 'nt009r1').xml).toBe(before);
+    expect(buildDps({ ...input, number: '1' }, 'nt009r2').xml).toBe(before);
     expect(before).toContain('<tribFed><piscofins><CST>99</CST><tpRetPisCofins>0</tpRetPisCofins></piscofins></tribFed>');
   });
 });

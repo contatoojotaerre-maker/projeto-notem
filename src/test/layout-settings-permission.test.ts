@@ -21,7 +21,7 @@ describe('Permissão para alterar a vigência do leiaute', () => {
     const r = await changeNt009Start(session(true), USER, '2027-01-01T00:00:00-03:00', Date.parse('2026-12-15T12:00:00Z'));
     expect(adminRpc).toHaveBeenCalledWith('set_nt009_production_start', { _value: '2027-01-01T03:00:00.000Z', _actor: USER });
     expect(r.ok && r.status.current.production.layout).toBe('nt004');
-    expect(r.ok && r.status.current.sandbox.layout).toBe('nt009r1');
+    expect(r.ok && r.status.current.sandbox.layout).toBe('nt009r2');
   });
   it('data inválida é recusada sem chamar o banco', async () => {
     expect(await changeNt009Start(session(true), USER, 'amanhã')).toEqual({ ok: false, mensagem: 'Informe uma data e hora válidas.' });
@@ -33,6 +33,6 @@ describe('Permissão para alterar a vigência do leiaute', () => {
   });
   it('leitura mostra o leiaute vigente por ambiente', async () => {
     const r = await readLayoutStatus(session(true), Date.parse('2026-11-20T12:00:00Z'));
-    expect(r.ok && r.status.current).toEqual({ sandbox: { layout: 'nt009r1', label: 'NT 009 (release 1)' }, production: { layout: 'nt004', label: 'Leiaute atual (XSD de 09/02/2026)' } });
+    expect(r.ok && r.status.current).toEqual({ sandbox: { layout: 'nt009r2', label: 'NT 009 (release 2)' }, production: { layout: 'nt004', label: 'Leiaute atual (XSD de 09/02/2026)' } });
   });
 });

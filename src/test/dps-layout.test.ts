@@ -12,6 +12,7 @@ import { substituteFixture } from './fiscal-event-fixtures';
 import { dpsForSending, sendInvoice } from '../lib/invoices.server';
 import { callTransmissor } from '../lib/transmissor.server';
 import { xmlStore } from './fake-db';
+import { forceDpsXsdUnavailableForTests } from '../lib/dps-xsd.server';
 vi.mock('../lib/transmissor.server', () => ({ callTransmissor: vi.fn(), TransmissorError: class extends Error {} }));
 
 const layouts: DpsLayout[] = ['nt004', 'nt009r1', 'nt009r2'];
@@ -83,8 +84,9 @@ describe('Escolha do leiaute pela data', () => {
 
 // Invoice row under the dispatch lease, with a base DPS stored in the old layout.
 const v = examples()['com-nbs']; const ID = 'DPS421225421122233300018100001000000000000037';
-function setup(env: 'sandbox' | 'production', start: string, replace = true, baseLayout: DpsLayout = 'nt004') {
-  const x = xmlStore(); const base = buildDps({ ...v, environment: env, number: '1' }, baseLayout).xml; x.seed('invoices', 'inv', 'unsigned_dps', base);
+function setup(env: 'sandbox' | 'production', start: string, replace = true, baseLayout: DpsLayout = 'nt004', mutate: (xml: string) => string = b => b) {
+  const x = xmlStore(); const base = mutate(buildDps({ ...v, environment: env, number: '1' }, baseLayout).xml); x.seed('invoices', 'inv', 'unsigned_dps', base);
+  const bypasses: unknown[] = [];
   let i: any = { id: 'inv', organization_id: 'org', company_id: 'co', environment: env, status: 'processing', dispatch_state: 'not_sent', claim_token: null, dps_id: ID, dps_number: 37, external_number_retries: 0 };
   const q: any = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: { nt009r1_production_starts_at: start, key_version: '1', nonce: 'n', data: 'd' }, error: null }), single: async () => ({ data: i, error: null }), insert: async () => ({ error: null }) };
   const rpc = vi.fn(async (name: string, args: any) => {
@@ -92,7 +94,8 @@ function setup(env: 'sandbox' | 'production', start: string, replace = true, bas
     if (name === 'replace_invoice_dps_base') return { data: replace, error: null };
     i = { ...i, ...args._patch }; return { data: i, error: null };
   });
-  return { db: { storage: x.storage, from: (t: string) => t === 'fiscal_xml_files' ? x.refsQuery() : q, rpc } as never, rpc, x, invoice: () => i, base };
+  const bypassTable = { insert: async (row: unknown) => { bypasses.push(row); return { error: null }; } };
+  return { db: { storage: x.storage, from: (t: string) => t === 'fiscal_xml_files' ? x.refsQuery() : t === 'dps_xsd_bypasses' ? bypassTable : q, rpc } as never, rpc, x, invoice: () => i, base, bypasses };
 }
 const expected = (env: 'sandbox' | 'production', layout: DpsLayout) => buildDps({ ...v, environment: env, number: '37' }, layout).xml.replace(/Id="DPS\d+"/, `Id="${ID}"`);
 
@@ -132,6 +135,25 @@ describe('Remontagem antes do envio (mesmo número)', () => {
     expect(callTransmissor).not.toHaveBeenCalled();
     expect(s.rpc.mock.calls.some(c => c[0] === 'replace_invoice_dps_base')).toBe(true);
     expect(s.invoice().dispatch_state).toBe('not_sent');
+  });
+  it('trava XSD: validador funcionando e DPS inválida — nada é enviado, envio "não realizado"', async () => {
+    const s = setup('sandbox', DEFAULT_NT009R1_PRODUCTION_START, true, 'nt009r2', b => b.replace('<vServ>150.00</vServ>', '<vServ>150,00</vServ>'));
+    await sendInvoice(s.db, s.invoice());
+    expect(callTransmissor).not.toHaveBeenCalled();
+    expect(s.invoice().dispatch_state).toBe('not_sent'); expect(s.bypasses).toEqual([]);
+  });
+  it('trava XSD: validador indisponível — envia normalmente e registra a emissão sem validação', async () => {
+    const s = setup('sandbox', DEFAULT_NT009R1_PRODUCTION_START, true, 'nt009r2', b => b.replace('<vServ>150.00</vServ>', '<vServ>150,00</vServ>'));
+    vi.mocked(callTransmissor).mockResolvedValue({ resposta: { status: 400, corpo_json: { erros: [{ codigo: 'E1235' }] } } } as never);
+    forceDpsXsdUnavailableForTests('LIBXML2_WASM_AUSENTE');
+    try { await sendInvoice(s.db, s.invoice()); } finally { forceDpsXsdUnavailableForTests(null); }
+    expect(callTransmissor).toHaveBeenCalledTimes(1);
+    expect(s.bypasses).toEqual([{ environment: 'sandbox', invoice_id: 'inv', stage: 'envio', layout: 'nt009r2', reason: 'LIBXML2_WASM_AUSENTE' }]);
+  });
+  it('trava XSD: DPS válida não gera registro', async () => {
+    const s = setup('sandbox', DEFAULT_NT009R1_PRODUCTION_START, true, 'nt009r2');
+    vi.mocked(callTransmissor).mockResolvedValue({ resposta: { status: 400, corpo_json: { erros: [{ codigo: 'E0160' }] } } } as never);
+    await sendInvoice(s.db, s.invoice()); expect(callTransmissor).toHaveBeenCalledTimes(1); expect(s.bypasses).toEqual([]);
   });
   it('caso ambíguo (sem lease de envio): não remonta nem reenvia', async () => {
     const s = setup('sandbox', DEFAULT_NT009R1_PRODUCTION_START);

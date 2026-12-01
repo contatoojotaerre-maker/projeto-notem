@@ -999,6 +999,36 @@ export type Database = {
           },
         ]
       }
+      dps_xsd_bypasses: {
+        Row: {
+          created_at: string
+          environment: Database["public"]["Enums"]["environment"]
+          id: number
+          invoice_id: string | null
+          layout: string
+          reason: string
+          stage: string
+        }
+        Insert: {
+          created_at?: string
+          environment: Database["public"]["Enums"]["environment"]
+          id?: never
+          invoice_id?: string | null
+          layout: string
+          reason: string
+          stage: string
+        }
+        Update: {
+          created_at?: string
+          environment?: Database["public"]["Enums"]["environment"]
+          id?: never
+          invoice_id?: string | null
+          layout?: string
+          reason?: string
+          stage?: string
+        }
+        Relationships: []
+      }
       fiscal_catalog_versions: {
         Row: {
           catalog: string
