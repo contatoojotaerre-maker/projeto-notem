@@ -3,6 +3,7 @@ from pathlib import Path
 from lxml import etree
 
 # --layout=nt004 (default): XSD of 09/02/2026 (ZIP). --layout=nt009r1: NT 009 release 1 (docs/referencias/rtc/).
+# --layout=nt009r2: official restricted-production XSD of 24/11/2026 (release 2, ZIP read intact).
 layout = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--layout=')), 'nt004')
 if layout == 'nt004':
     archive = Path('docs/referencias/esquemas/nfse-esquemas_xsd-v1-01-20260209.zip')
@@ -14,6 +15,10 @@ elif layout == 'nt009r1':
     sources = {f.name: f.read_bytes() for f in Path('docs/referencias/rtc').glob('*.xsd')}
     if b'value="[0-9]{1,4}|[0-8][0-9]{4}"' not in sources['tiposSimples_v1.01.xsd']:
         raise RuntimeError('Padrão de série do release 1 mudou; revisar.')
+elif layout == 'nt009r2':
+    archive = Path('docs/referencias/rtc-release2/esquemas-xsd-producao-restrita-20261124.zip')
+    with zipfile.ZipFile(archive) as z:
+        sources = {Path(name).name: z.read(name) for name in z.namelist() if name.endswith('.xsd')}
 else:
     raise RuntimeError('Leiaute não suportado: ' + layout)
 
@@ -60,7 +65,9 @@ for file in [arg for arg in sys.argv[1:] if not arg.startswith('--')]:
     # Separate parser: the in-memory schema resolver is not used for XML input.
     document = etree.parse(file, etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False))
     schema.assertValid(document)
-    if layout == 'nt009r1':
+    if layout == 'nt009r2':
+        print(Path(file).name + ': XSD 1.01 válido (NT 009 release 2, oficial)')
+    elif layout == 'nt009r1':
         print(Path(file).name + ': XSD 1.01 válido (NT 009 release 1, ' + ('TSChaveNFSe corrigido somente em memória)' if fixed_key else 'oficial)'))
     else:
         print(Path(file).name + ': XSD 1.01 válido' + (' (original)' if '--official' in sys.argv else ' (série corrigida somente em memória)'))

@@ -95,6 +95,16 @@ describe('DPS com IBS/CBS (XSD release 1 oficial)', () => {
     } finally { rmSync(folder, { recursive: true, force: true }); }
   });
   it('sem o grupo a DPS não muda', () => { expect(buildDps(fixture(), 'nt009r1').xml).not.toContain('IBSCBS'); });
+  it('release 2: indDest sai do IBSCBS e vai para a raiz; os mesmos casos validam no XSD oficial de 24/11/2026', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'ibscbs-r2-')); try {
+      const cases: DpsInput[] = [withIbs(integral, '100501'), withIbs(exempt, null), withIbs(integral, '100501', v => { v.ibsCbs!.finalConsumer = true; })];
+      const files = cases.map((v, n) => { const p = join(folder, `${n}.xml`); writeFileSync(p, buildDps(v, 'nt009r2').xml); return p; });
+      expect(execFileSync('python3', ['src/test/validate-dps-xsd.py', '--layout=nt009r2', ...files], { encoding: 'utf8' }).match(/release 2, oficial/g)).toHaveLength(files.length);
+      const xml = buildDps(cases[0]!, 'nt009r2').xml;
+      expect(xml).toMatch(/<\/toma><indDest>0<\/indDest><serv>/); expect(xml).toContain('<IBSCBS><cIndOp>100501</cIndOp><valores>');
+      for (const v of cases) { const n = { ...v, number: '9' }; expect(convertDpsLayout(buildDps(n, 'nt009r1').xml, 'nt009r2')).toBe(buildDps(n, 'nt009r2').xml); expect(convertDpsLayout(buildDps(n, 'nt009r2').xml, 'nt009r1')).toBe(buildDps(n, 'nt009r1').xml); }
+    } finally { rmSync(folder, { recursive: true, force: true }); }
+  });
   const refuse = async (v: DpsInput, message: string) => { const reserve = vi.fn(async () => '7'); await expect(reserveValidatedDps(v, 'nt009r1', reserve)).rejects.toThrow(message); expect(reserve).not.toHaveBeenCalled(); };
   it('E0322: NBS obrigatório (sem consumir número)', () => refuse(withIbs(integral, '100501', v => { v.service.nbs = null; }), IBSCBS_MESSAGES.nbsRequired));
   it('E0959: CST igual aos 3 primeiros dígitos', () => refuse(withIbs(integral, '100501', v => { v.ibsCbs!.cst = '200'; }), IBSCBS_MESSAGES.cstMismatch));
@@ -110,27 +120,27 @@ describe('DPS com IBS/CBS (XSD release 1 oficial)', () => {
   });
 });
 
-describe('Perfil nt009r2 (desligado; estrutura do Anexo VI v1.04.01)', () => {
+describe('Perfil nt009r4 — release 4, Simples Nacional (desligado; estrutura do Anexo VI v1.04.01)', () => {
   const r2 = () => withIbs(integral, '100501', v => { v.service.simplesActivity = '09'; v.fiscal.ibsCbsRegime = 3; });
   it('só vigora após a data configurada por ambiente', () => {
-    expect(chooseDpsLayout('sandbox', Date.parse('2027-06-01T00:00:00Z'), null, null)).toBe('nt009r1');
-    expect(chooseDpsLayout('production', Date.parse('2027-06-01T00:00:00Z'), null, '2027-05-01T00:00:00-03:00')).toBe('nt009r2');
-    expect(chooseDpsLayout('production', Date.parse('2027-04-01T00:00:00Z'), null, '2027-05-01T00:00:00-03:00')).toBe('nt009r1');
+    expect(chooseDpsLayout('sandbox', Date.parse('2027-06-01T00:00:00Z'), null, null)).toBe('nt009r2');
+    expect(chooseDpsLayout('production', Date.parse('2027-06-01T00:00:00Z'), null, '2027-05-01T00:00:00-03:00')).toBe('nt009r4');
+    expect(chooseDpsLayout('production', Date.parse('2027-04-01T00:00:00Z'), null, '2027-05-01T00:00:00-03:00')).toBe('nt009r2');
   });
   it('regApIBSCBSSN em regTrib, cAtvSN após cNBS e indDest na raiz', () => {
-    const xml = buildDps(r2(), 'nt009r2').xml;
+    const xml = buildDps(r2(), 'nt009r4').xml;
     expect(xml).toContain('<regApTribSN>1</regApTribSN><regApIBSCBSSN>3</regApIBSCBSSN><regEspTrib>');
     expect(xml).toMatch(/<cNBS>111032100<\/cNBS><cAtvSN>09<\/cAtvSN><xDescServ>/);
     expect(xml).toMatch(/<\/toma><indDest>0<\/indDest><serv>/); expect(xml).toContain('<IBSCBS><cIndOp>100501</cIndOp><valores>');
-    expect(detectDpsLayout(xml)).toBe('nt009r2'); expect(detectDpsLayout(buildDps(withIbs(integral, '100501'), 'nt009r1').xml)).toBe('nt009r1');
+    expect(detectDpsLayout(xml)).toBe('nt009r4'); expect(detectDpsLayout(buildDps(withIbs(integral, '100501'), 'nt009r1').xml)).toBe('nt009r1'); expect(detectDpsLayout(buildDps(withIbs(integral, '100501'), 'nt009r2').xml)).toBe('nt009r2');
   });
   it('regime padrão pelo regime do ISS; release 1 apenas guarda', () => {
-    const v = r2(); v.fiscal.ibsCbsRegime = null; v.fiscal.regime = 2; expect(buildDps(v, 'nt009r2').xml).toContain('<regApIBSCBSSN>2</regApIBSCBSSN>');
-    expect(buildDps(r2(), 'nt009r1').xml).not.toMatch(/regApIBSCBSSN|cAtvSN/);
+    const v = r2(); v.fiscal.ibsCbsRegime = null; v.fiscal.regime = 2; expect(buildDps(v, 'nt009r4').xml).toContain('<regApIBSCBSSN>2</regApIBSCBSSN>');
+    expect(buildDps(r2(), 'nt009r1').xml).not.toMatch(/regApIBSCBSSN|cAtvSN/); expect(buildDps(r2(), 'nt009r2').xml).not.toMatch(/regApIBSCBSSN|cAtvSN/);
   });
-  it('ME/EPP sem atividade do Simples é recusada; base não é convertida de/para r2', () => {
-    const v = r2(); v.service.simplesActivity = null; expect(() => buildDps(v, 'nt009r2')).toThrow(IBSCBS_MESSAGES.simplesActivityRequired);
-    expect(() => convertDpsLayout(buildDps(withIbs(integral, '100501'), 'nt009r1').xml, 'nt009r2')).toThrow(LAYOUT_NOT_CONVERTIBLE);
+  it('ME/EPP sem atividade do Simples é recusada; base não é convertida de/para r4', () => {
+    const v = r2(); v.service.simplesActivity = null; expect(() => buildDps(v, 'nt009r4')).toThrow(IBSCBS_MESSAGES.simplesActivityRequired); expect(() => buildDps(v, 'nt009r2')).not.toThrow();
+    expect(() => convertDpsLayout(buildDps(withIbs(integral, '100501'), 'nt009r1').xml, 'nt009r4')).toThrow(LAYOUT_NOT_CONVERTIBLE); expect(() => convertDpsLayout(buildDps(r2(), 'nt009r4').xml, 'nt009r2')).toThrow(LAYOUT_NOT_CONVERTIBLE);
   });
 });
 
@@ -199,13 +209,13 @@ describe('Sugestão da tabela de correlação (Anexo VIII), nunca automática', 
 });
 
 describe('Exemplos publicados com o grupo IBSCBS (docs/exemplos/dps)', () => {
-  it('tributado (000001 / 100501) e sem tributação (410999) conferem com o montador e validam no XSD oficial do release 1', () => {
+  it('tributado (000001 / 100501) e sem tributação (410999) conferem com o montador e validam no XSD oficial do release 2', () => {
     const saved = Object.entries(ibsCbsExamples());
-    for (const [name, v] of saved) { expect(readFileSync(`docs/exemplos/dps/${name}.xml`, 'utf8')).toBe(buildDps(v, 'nt009r1').xml); expect(() => buildDps(v, 'nt004')).toThrow(IBSCBS_MESSAGES.layoutWithoutIbsCbs); }
+    for (const [name, v] of saved) { expect(readFileSync(`docs/exemplos/dps/${name}.xml`, 'utf8')).toBe(buildDps(v, 'nt009r2').xml); expect(() => buildDps(v, 'nt004')).toThrow(IBSCBS_MESSAGES.layoutWithoutIbsCbs); }
     const taxed = readFileSync('docs/exemplos/dps/ibscbs-tributado.xml', 'utf8'), exemptXml = readFileSync('docs/exemplos/dps/ibscbs-sem-tributacao.xml', 'utf8');
-    expect(taxed).toContain('<IBSCBS><cIndOp>100501</cIndOp><indDest>0</indDest><valores><trib><CST>000</CST><cClassTrib>000001</cClassTrib><gIBSCBS></gIBSCBS></trib></valores></IBSCBS>');
-    expect(exemptXml).toContain('<IBSCBS><indDest>0</indDest><valores><trib><CST>410</CST><cClassTrib>410999</cClassTrib></trib></valores></IBSCBS>');
+    expect(taxed).toContain('</toma><indDest>0</indDest><serv>'); expect(taxed).toContain('<IBSCBS><cIndOp>100501</cIndOp><valores><trib><CST>000</CST><cClassTrib>000001</cClassTrib><gIBSCBS></gIBSCBS></trib></valores></IBSCBS>');
+    expect(exemptXml).toContain('<IBSCBS><valores><trib><CST>410</CST><cClassTrib>410999</cClassTrib></trib></valores></IBSCBS>');
     expect(exemptXml).not.toContain('cIndOp');
-    expect(run(saved.map(([n]) => `docs/exemplos/dps/${n}.xml`)).match(/NT 009 release 1, oficial/g)).toHaveLength(2);
+    expect(execFileSync('python3', ['src/test/validate-dps-xsd.py', '--layout=nt009r2', ...saved.map(([n]) => `docs/exemplos/dps/${n}.xml`)], { encoding: 'utf8' }).match(/NT 009 release 2, oficial/g)).toHaveLength(2);
   });
 });

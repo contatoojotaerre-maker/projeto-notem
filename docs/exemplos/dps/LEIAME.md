@@ -2,9 +2,9 @@
 
 Exemplos **sem assinatura**, ambiente homologação, dados fictícios; não transmitir ao governo. Gerados pelo montador de `src/lib/dps.ts` e conferidos automaticamente com o montador em `src/test/dps-layout.test.ts`. Números ilustrativos (série 1, números 1–7); nenhum número foi reservado no banco.
 
-## Leiaute NT 009 (release 1) — esta pasta
+## Leiaute NT 009 (release 2) — esta pasta
 
-Leiaute usado em homologação desde já e em produção a partir da data configurada na Administração (padrão 01/12/2026 00:00, horário de Brasília).
+Leiaute usado em homologação desde 24/11/2026 e em produção a partir da data configurada na Administração (padrão 07/12/2026 00:00, horário de Brasília, cronograma oficial de 27/11/2026). Validados contra o XSD oficial de produção restrita de 24/11/2026 (`docs/referencias/rtc-release2/`).
 
 - `simples-pj.xml`: ME/EPP sem retenção, tomador PJ e desconto incondicionado de 10,00.
 - `nao-optante-pf.xml`: não optante, percentuais por esfera, tomador PF.
@@ -14,7 +14,7 @@ Leiaute usado em homologação desde já e em produção a partir da data config
 - `ibscbs-tributado.xml`: grupo `IBSCBS` com tributação — classificação 000001 (CST 000) e indicador da operação 100501 (`cIndOp`); ME/EPP, competência 04/01/2027, NBS 1.1103.21.00.
 - `ibscbs-sem-tributacao.xml`: grupo `IBSCBS` sem tributação — classificação 410999 (CST 410), sem `cIndOp` (E0859); não optante, competência 04/01/2027.
 
-Diferenças em relação ao leiaute anterior: `finNFSe` = 0 (NFS-e regular) logo após `tpEmit` e antes de `cLocEmi`; em `cServ`, `cNBS` passa a vir antes de `xDescServ`. A notem não envia `vDedRed` nem `vAjusteBC`.
+Diferenças em relação ao leiaute anterior: `indDest` = 0 (destinatário = tomador) na raiz de `infDPS`, logo antes de `serv`, e não mais dentro de `IBSCBS` (release 2); `finNFSe` = 0 (NFS-e regular) logo após `tpEmit` e antes de `cLocEmi`; em `cServ`, `cNBS` passa a vir antes de `xDescServ`. A notem não envia `vDedRed` nem `vAjusteBC`.
 
 ## Grupo IBSCBS
 

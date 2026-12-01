@@ -18,7 +18,11 @@ Corrigir o E1235 de homologação (falta indDest no nível principal da DPS) e e
    - Esquemas oficiais guardados intactos em docs/referencias (ZIP de produção restrita 20261124 com SHA-256 registrado).
    - Validação no servidor (Worker) com validador XSD compatível, ou, se não couber no limite do Worker, no transmissor em especificação separada (não editar `transmissor/`). A primeira tarefa é medir essa viabilidade; resultado vem no relatório antes de seguir.
    - Falha = não enviado: validação na reserva (antes do número) quando possível; depois da reserva, nota termina como não enviada sem chamada ao governo e sem reaproveitar número.
-5. Release 3 (07/12): revisão escrita apenas. Itens: série na chave (leitura de chave em fiscal-ids.ts), grupo de terceiros representantes (leitura), condomínio (não emitido). Sem mudança de código até a nova versão da NT009 sair.
+5. Release 3 (produção e homologação em 07/12, sem esquema publicado ainda)
+   - Série na chave: as 9 últimas posições antes do DV passam a ser série + 4 alfanuméricos. A chave é gerada pelo governo, não pela DPS; mas a notem a lê e reenvia (resposta autorizada, cancelamento/análise, `chSubstda`, ADN, DANFSe). O padrão atual exige dígitos nessas posições e recusaria chaves novas. Ajuste: aceitar [0-9A-Z] nessas 9 posições em fiscal-ids.ts e no SQL equivalente, com testes; estrutura de CNPJ inalterada.
+   - Grupo de terceiros representantes: gerado pela Sefin na NFS-e; leitores tolerantes a grupo desconhecido (teste com NFS-e contendo grupo extra).
+   - Condomínio: não emitido pela notem; sem mudança.
+   - Perfil `nt009r3` só se a nova NT009/esquema alterar a DPS; hoje nada publicado indica isso. Recheco diário do portal até 07/12.
 6. Documentação: histórico da API e guia de ambientes mencionam o novo leiaute de homologação; AGENTS.md atualizado.
 
 ## Testes

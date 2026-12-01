@@ -7,7 +7,7 @@ import { DEFAULT_IBSCBS_REQUIRED_FROM } from './ibscbs';
 
 type Caller = SupabaseClient<Database>;
 export const LAYOUT_DENIED = 'Somente o administrador da plataforma pode alterar o leiaute fiscal.';
-export type FiscalDates = { ibsCbsRequiredFrom: { sandbox: string; production: string }; nt009r2Start: { sandbox: string | null; production: string | null } };
+export type FiscalDates = { ibsCbsRequiredFrom: { sandbox: string; production: string }; nt009r4Start: { sandbox: string | null; production: string | null } };
 export type LayoutStatus = { productionStart: string; defaultStart: string; defaultIbsCbsFrom: string; updatedAt: string | null; dates: FiscalDates; current: { sandbox: { layout: string; label: string }; production: { layout: string; label: string } } };
 export const FISCAL_SETTINGS = ['ibscbs_required_sandbox_from', 'ibscbs_required_production_from', 'nt009r2_sandbox_starts_at', 'nt009r2_production_starts_at'] as const;
 export type FiscalSetting = typeof FISCAL_SETTINGS[number];
@@ -18,8 +18,8 @@ export async function isPlatformAdmin(caller: Caller) { const r = await caller.r
 
 function status(row: Row, now: number): LayoutStatus {
   const start = row?.nt009r1_production_starts_at ?? DEFAULT_NT009R1_PRODUCTION_START;
-  const dates: FiscalDates = { ibsCbsRequiredFrom: { sandbox: (row?.ibscbs_required_sandbox_from ?? DEFAULT_IBSCBS_REQUIRED_FROM).slice(0, 10), production: (row?.ibscbs_required_production_from ?? DEFAULT_IBSCBS_REQUIRED_FROM).slice(0, 10) }, nt009r2Start: { sandbox: row?.nt009r2_sandbox_starts_at ?? null, production: row?.nt009r2_production_starts_at ?? null } };
-  const of = (env: 'sandbox' | 'production') => { const l = chooseDpsLayout(env, now, start, dates.nt009r2Start[env]); return { layout: l, label: DPS_LAYOUTS[l].label }; };
+  const dates: FiscalDates = { ibsCbsRequiredFrom: { sandbox: (row?.ibscbs_required_sandbox_from ?? DEFAULT_IBSCBS_REQUIRED_FROM).slice(0, 10), production: (row?.ibscbs_required_production_from ?? DEFAULT_IBSCBS_REQUIRED_FROM).slice(0, 10) }, nt009r4Start: { sandbox: row?.nt009r2_sandbox_starts_at ?? null, production: row?.nt009r2_production_starts_at ?? null } };
+  const of = (env: 'sandbox' | 'production') => { const l = chooseDpsLayout(env, now, start, dates.nt009r4Start[env]); return { layout: l, label: DPS_LAYOUTS[l].label }; };
   return { productionStart: start, defaultStart: DEFAULT_NT009R1_PRODUCTION_START, defaultIbsCbsFrom: DEFAULT_IBSCBS_REQUIRED_FROM, updatedAt: row?.updated_by ? row.updated_at ?? null : null, dates, current: { sandbox: of('sandbox'), production: of('production') } };
 }
 
@@ -40,7 +40,7 @@ export async function changeNt009Start(caller: Caller, userId: string, value: st
   if (r.error) return { ok: false, mensagem: r.error.message.includes('SEM_PERMISSAO') ? LAYOUT_DENIED : r.error.message.includes('DATA_INVALIDA') ? 'A data deve estar entre 2026 e 2035.' : 'Não foi possível salvar. Tente novamente.' };
   return { ok: true, status: status(r.data as Row, now) };
 }
-/** IBS/CBS obligation dates (YYYY-MM-DD) and nt009r2 starts (ISO with offset, or empty to switch off), audited in the database. */
+/** IBS/CBS obligation dates (YYYY-MM-DD) and release 4 starts (nt009r2_* columns) (ISO with offset, or empty to switch off), audited in the database. */
 export async function changeFiscalSetting(caller: Caller, userId: string, setting: FiscalSetting, value: string, now = Date.now()): Promise<{ ok: true; status: LayoutStatus } | { ok: false; mensagem: string }> {
   if (!await isPlatformAdmin(caller)) return { ok: false, mensagem: LAYOUT_DENIED };
   const isDate = setting.startsWith('ibscbs_');

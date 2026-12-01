@@ -20,12 +20,12 @@ type Setting = 'ibscbs_required_sandbox_from' | 'ibscbs_required_production_from
 const SETTINGS: { key: Setting; label: string; date: boolean; confirm: (v: string) => string }[] = [
   { key: 'ibscbs_required_sandbox_from', label: 'IBS/CBS obrigatório em homologação a partir de', date: true, confirm: v => `Notas de homologação com competência a partir de ${day(v)} levarão o grupo IBS/CBS e exigirão a classificação dos serviços.` },
   { key: 'ibscbs_required_production_from', label: 'IBS/CBS obrigatório em produção a partir de', date: true, confirm: v => `Notas de produção com competência a partir de ${day(v)} levarão o grupo IBS/CBS e exigirão a classificação dos serviços. Empresas sem classificação deixam de estar prontas para emitir nessa data.` },
-  { key: 'nt009r2_sandbox_starts_at', label: 'Próximo leiaute (NT 009 r2) em homologação a partir de', date: false, confirm: v => v ? `DPS de homologação enviadas a partir de ${show(`${v}:00-03:00`)} usarão o próximo leiaute (regime de apuração do IBS/CBS e atividade do Simples).` : 'O próximo leiaute ficará desligado em homologação.' },
-  { key: 'nt009r2_production_starts_at', label: 'Próximo leiaute (NT 009 r2) em produção a partir de', date: false, confirm: v => v ? `DPS de produção enviadas a partir de ${show(`${v}:00-03:00`)} usarão o próximo leiaute (regime de apuração do IBS/CBS e atividade do Simples).` : 'O próximo leiaute ficará desligado em produção.' },
+  { key: 'nt009r2_sandbox_starts_at', label: 'Release 4 da NT 009 (Simples Nacional) em homologação a partir de', date: false, confirm: v => v ? `DPS de homologação enviadas a partir de ${show(`${v}:00-03:00`)} usarão o release 4 (regime de apuração do IBS/CBS e atividade do Simples).` : 'O release 4 ficará desligado em homologação.' },
+  { key: 'nt009r2_production_starts_at', label: 'Release 4 da NT 009 (Simples Nacional) em produção a partir de', date: false, confirm: v => v ? `DPS de produção enviadas a partir de ${show(`${v}:00-03:00`)} usarão o release 4 (regime de apuração do IBS/CBS e atividade do Simples).` : 'O release 4 ficará desligado em produção.' },
 ];
 function FiscalDateSettings({ status }: { status: Status }) {
   const cache = useQueryClient(); const save = useServerFn(updateFiscalPlatformSetting);
-  const initial = (k: Setting) => k === 'ibscbs_required_sandbox_from' ? status.dates.ibsCbsRequiredFrom.sandbox : k === 'ibscbs_required_production_from' ? status.dates.ibsCbsRequiredFrom.production : (k === 'nt009r2_sandbox_starts_at' ? status.dates.nt009r2Start.sandbox : status.dates.nt009r2Start.production) ? toLocal((k === 'nt009r2_sandbox_starts_at' ? status.dates.nt009r2Start.sandbox : status.dates.nt009r2Start.production)!) : '';
+  const initial = (k: Setting) => k === 'ibscbs_required_sandbox_from' ? status.dates.ibsCbsRequiredFrom.sandbox : k === 'ibscbs_required_production_from' ? status.dates.ibsCbsRequiredFrom.production : (k === 'nt009r2_sandbox_starts_at' ? status.dates.nt009r4Start.sandbox : status.dates.nt009r4Start.production) ? toLocal((k === 'nt009r2_sandbox_starts_at' ? status.dates.nt009r4Start.sandbox : status.dates.nt009r4Start.production)!) : '';
   const [values, setValues] = useState<Record<Setting, string>>(() => Object.fromEntries(SETTINGS.map(x => [x.key, initial(x.key)])) as Record<Setting, string>);
   const [pending, setPending] = useState<Setting | null>(null); const [busy, setBusy] = useState(false);
   const item = SETTINGS.find(x => x.key === pending);
@@ -62,9 +62,9 @@ export function LayoutSettings() {
       <tr><td className="font-medium">Homologação</td><td>{s.current.sandbox.label}</td><td className="text-muted-foreground">Sempre NT 009 (produção restrita valida o novo leiaute desde 20/10/2026).</td></tr>
       <tr><td className="font-medium">Produção</td><td>{s.current.production.label}</td><td className="text-muted-foreground">NT 009 a partir de {show(s.productionStart)} (horário de Brasília).</td></tr>
     </tbody></table></div>
-    <div className="table-wrap mt-6 max-w-3xl"><table className="data-table"><thead><tr><th>Ambiente</th><th>IBS/CBS obrigatório a partir de</th><th>Próximo leiaute (NT 009 r2)</th></tr></thead><tbody>
-      <tr><td className="font-medium">Homologação</td><td>{day(s.dates.ibsCbsRequiredFrom.sandbox)}</td><td>{s.dates.nt009r2Start.sandbox ? show(s.dates.nt009r2Start.sandbox) : 'Desligado'}</td></tr>
-      <tr><td className="font-medium">Produção</td><td>{day(s.dates.ibsCbsRequiredFrom.production)}</td><td>{s.dates.nt009r2Start.production ? show(s.dates.nt009r2Start.production) : 'Desligado'}</td></tr>
+    <div className="table-wrap mt-6 max-w-3xl"><table className="data-table"><thead><tr><th>Ambiente</th><th>IBS/CBS obrigatório a partir de</th><th>Release 4 da NT 009 (Simples Nacional)</th></tr></thead><tbody>
+      <tr><td className="font-medium">Homologação</td><td>{day(s.dates.ibsCbsRequiredFrom.sandbox)}</td><td>{s.dates.nt009r4Start.sandbox ? show(s.dates.nt009r4Start.sandbox) : 'Desligado'}</td></tr>
+      <tr><td className="font-medium">Produção</td><td>{day(s.dates.ibsCbsRequiredFrom.production)}</td><td>{s.dates.nt009r4Start.production ? show(s.dates.nt009r4Start.production) : 'Desligado'}</td></tr>
     </tbody></table></div>
     <section className="mt-10 max-w-xl space-y-4" aria-labelledby="layout-start">
       <h2 id="layout-start" className="text-lg font-medium">Início do leiaute NT 009 em produção</h2>

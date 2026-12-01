@@ -74,7 +74,7 @@ export function buildDps(input: DpsInput, layout: DpsLayout) {
   const federal = pis ? group('tribFed', group('piscofins', tag('CST', pis.cst) + tag('tpRetPisCofins', pis.tipo_retencao))) : '';
   const values = group('valores', group('vServPrest', tag('vServ', input.values.service)) + (discounts?group('vDescCondIncond',discounts):'') + group('trib', group('tribMun', tag('tribISSQN', s.taxation) + tag('tpImunidade', s.immunity) + tag('tpRetISSQN', s.withholding) + rate) + federal + group('totTrib', approximate)));
   const substitution = input.substitution ? substitutionXml(input.substitution, p) : '';
-  // Release 1: IBSCBS = indFinal?, cIndOp?, indDest, valores/trib (CST, cClassTrib, gIBSCBS?). nt009r2 moves indDest to the root.
+  // Release 1: IBSCBS = indFinal?, cIndOp?, indDest, valores/trib (CST, cClassTrib, gIBSCBS?). Releases 2 and 4 move indDest to the root.
   const i = input.ibsCbs;
   const ibsCbs = i ? group('IBSCBS', (i.finalConsumer ? tag('indFinal', 1) : '') + (i.requiresTaxation ? tag('cIndOp', i.indicator) : '') + (L.destAtRoot ? '' : tag('indDest', 0)) + group('valores', group('trib', tag('CST', i.cst) + tag('cClassTrib', i.classification) + (i.requiresTaxation ? group('gIBSCBS', '') : '')))) : '';
   const body = tag('tpAmb', input.environment === 'production' ? 1 : 2) + tag('dhEmi', input.emittedAt) + tag('verAplic', 'notem-1.0') + tag('serie', input.series) + tag('nDPS', input.number) + tag('dCompet', input.competence) + tag('tpEmit', 1) + (DPS_LAYOUTS[layout].finNFSe ? tag('finNFSe', REGULAR_FIN_NFSE) : '') + tag('cLocEmi', p.municipality) + substitution + prest + customer + (L.destAtRoot ? tag('indDest', 0) : '') + service + values + ibsCbs;
