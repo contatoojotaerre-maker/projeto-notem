@@ -127,3 +127,5 @@
 - [ ] Chave do Resend (RESEND_API_KEY) — aguardando o dono cadastrar
 - [ ] Criar tarefa do Scheduler e uptime check — o dono cria no Google Cloud após publicar
 - [x] Publicado (17/11 21:13 Brasília)
+# Roadmap
+- [ ] E0640: relatório passo 1 (regras oficiais) → implementar aliquota_iss + aviso na situação → testes → relatório antes de publicar
