@@ -34,7 +34,7 @@ export async function runHealthCheck(db: DB, trigger: 'agendada' | 'manual', act
     const now = d.now();
     const memory = (prev.data?.result as { memory?: HealthResult['memory'] } | null)?.memory ?? null;
     const result = evaluateHealth({ snapshot: snap.data as unknown as HealthSnapshot, ping, previous: memory, now });
-    const ins = await db.from('health_checks').insert({ trigger, actor_id: actor, overall: result.overall, result: result as unknown as Json });
+    const ins = await db.from('health_checks').insert({ trigger, actor_id: actor, overall: result.overall, result: result as unknown as NonNullable<Json> });
     if (ins.error) throw new Error('HEALTH_SAVE_FAILED');
     if (trigger === 'agendada') { const t = new Date(now).toISOString(); await db.from('system_heartbeats').upsert({ name: 'health_check', last_success_at: t, updated_at: t }); }
     await notify(db, d, result, (alerts.data ?? []) as AlertRow[], settings.data?.health_alert_recipients ?? [], settings.data?.health_alerts_enabled === true, now);
@@ -50,7 +50,7 @@ export async function notify(db: DB, d: HealthDeps, result: HealthResult, existi
   const sending = enabled && recipients.length > 0;
   const plan = planAlerts(existing, result.problems, now, sending);
   if (plan.upserts.length) {
-    const up = await db.from('health_alerts').upsert(plan.upserts.map(a => ({ ...a, details: a.details as Json, updated_at: new Date(now).toISOString() })));
+    const up = await db.from('health_alerts').upsert(plan.upserts.map(a => ({ ...a, details: a.details as NonNullable<Json>, updated_at: new Date(now).toISOString() })));
     if (up.error) { console.error('HEALTH_ALERTS_SAVE_FAILED'); return; }
   }
   const at = new Date(now).toISOString();
