@@ -1,37 +1,45 @@
-# Leiaute NT 009 por release oficial + trava XSD antes do envio
+# Alíquota do ISS para ME/EPP fora do Simples (E0640)
 
-## Objetivo
-Corrigir o E1235 de homologação (falta indDest no nível principal da DPS) e evitar que qualquer DPS fora do esquema oficial chegue ao governo.
+## Contexto confirmado
+- A nota da JR (série 900, nº 2, homologação) foi recusada com E0640: `opSimpNac=3`, `regApTribSN=3`, ISS não retido, sem `pAliq`, município 4216404 sem convênio confirmado (404 em homologação).
+- Hoje a montagem da DPS só envia `pAliq` num caso: ME/EPP, regime 1 e ISS retido (E0621), usando o campo já existente `simples_iss_withholding_percent`. Nenhum outro caso envia alíquota.
+
+## Primeiro passo: confirmar as regras antes de codificar
+1. Ler na NT/anexo de regras de validação o texto oficial do E0640 e verificar se existe uma regra inversa (recusa quando `pAliq` é informada para um município ativo). Isso define se "enviar só quando exigido" é obrigatório ou só uma preferência.
+2. Ver qual campo da resposta do convênio (produção, 200) indica que o município está "Ativo", para decidir com base no dado do governo e não por suposição.
+3. Confirmar a faixa oficial de `pAliq` (hoje usamos 1,80–9,99 no E0621).
+O resultado desta etapa vem num relatório antes da implementação. Se algo contrariar o plano, paro e aviso.
+
+## Regra proposta
+Envia `pAliq` somente quando todas estas condições valem:
+- `opSimpNac = 3` (ME/EPP);
+- `regApTribSN` = 2 ou 3 (ISS fora do Simples);
+- ISS não retido (`tpRetISSQN = 1`);
+- município de incidência não confirmado como ativo no ambiente da nota:
+  - homologação: convênio com 404 vazio ou consulta sem confirmação → trata como não ativo;
+  - produção: resposta do governo indicando não ativo, ou ausência de confirmação.
+Nos demais casos a DPS continua sem `pAliq`, como hoje. O caso E0621 (regime 1 + retenção) fica como está.
 
 ## Mudanças
-1. Perfis de leiaute alinhados aos releases oficiais do governo
-   - `nt004` produção atual (sem mudança).
-   - `nt009r1` release 1 (sem mudança).
-   - Novo `nt009r2` = release 1 + `indDest` no nível principal de infDPS (entre toma/dest e serv) e fora do grupo IBSCBS; sem regApIBSCBSSN/cAtvSN.
-   - O perfil completo atual (Anexo VI v1.04.01) passa a se chamar `nt009r4` (Simples Nacional, release 4, 24/12), desligado por padrão.
-2. Escolha do leiaute
-   - Homologação: `nt009r2` desde já.
-   - Produção: `nt004` até a data configurada (agora 07/12/2026 00:00 Brasília) e então direto para `nt009r2` (releases 1 e 2 entram juntos). O valor padrão interno passa a 07/12/2026 03:00 UTC.
-   - Data do release 4 fica nas configurações existentes (renomeadas), sem ativação.
-3. Conversão da DPS-base guardada entre nt004, nt009r1 e nt009r2 com o mesmo número, sob o lease de envio; nt009r4 continua sem conversão.
-4. Trava XSD antes do envio
-   - Esquemas oficiais guardados intactos em docs/referencias (ZIP de produção restrita 20261124 com SHA-256 registrado).
-   - Validação no servidor (Worker) com validador XSD compatível, ou, se não couber no limite do Worker, no transmissor em especificação separada (não editar `transmissor/`). A primeira tarefa é medir essa viabilidade; resultado vem no relatório antes de seguir.
-   - Falha = não enviado: validação na reserva (antes do número) quando possível; depois da reserva, nota termina como não enviada sem chamada ao governo e sem reaproveitar número.
-5. Release 3 (produção e homologação em 07/12, sem esquema publicado ainda)
-   - Série na chave: as 9 últimas posições antes do DV passam a ser série + 4 alfanuméricos. A chave é gerada pelo governo, não pela DPS; mas a notem a lê e reenvia (resposta autorizada, cancelamento/análise, `chSubstda`, ADN, DANFSe). O padrão atual exige dígitos nessas posições e recusaria chaves novas. Ajuste: aceitar [0-9A-Z] nessas 9 posições em fiscal-ids.ts e no SQL equivalente, com testes; estrutura de CNPJ inalterada.
-   - Grupo de terceiros representantes: gerado pela Sefin na NFS-e; leitores tolerantes a grupo desconhecido (teste com NFS-e contendo grupo extra).
-   - Condomínio: não emitido pela notem; sem mudança.
-   - Perfil `nt009r3` só se a nova NT009/esquema alterar a DPS; hoje nada publicado indica isso. Recheco diário do portal até 07/12.
-6. Documentação: histórico da API e guia de ambientes mencionam o novo leiaute de homologação; AGENTS.md atualizado.
+1. Novo campo opcional por empresa `aliquota_iss` (texto decimal com 2 casas, ex. "5.00"), na configuração fiscal da API e do painel. É aceito só para ME/EPP com regime 2 ou 3; fora disso, 422 com campo nomeado. Validação na faixa oficial, no esquema compartilhado e em trigger/CHECK do banco.
+2. Emissão: se a regra exigir e não houver alíquota, recusa 422 `REGRA_DE_NEGOCIO`, campo `configuracao_fiscal.aliquota_iss`, mensagem "Informe a alíquota do ISS do município na configuração fiscal." Isso acontece antes da numeração, sem consumir número.
+3. Prontidão: não vira pendência (o município pode ficar ativo depois). Opcionalmente, um aviso quando a regra já se aplica e o campo está vazio.
+4. PUT da configuração fiscal substitui tudo: o parceiro deve sempre reenviar `aliquota_iss`, assim como `pis_cofins`. Omitir o campo apaga o valor. Isso vai em destaque na documentação pública e no OpenAPI, com exemplos.
+5. Retrato fiscal (`fiscal_snapshot`) passa a guardar a alíquota usada.
 
 ## Testes
-- DPS da nota aa7e2a2e (dados mascarados) falha no XSD 20261124 e passa após a correção.
-- Matriz da emissão (regimes, PIS/COFINS, IBS/CBS, substituição, PF/PJ/exterior) válida em XSD 20261124 (homologação) e XSD 09/02/2026 (produção até 07/12).
-- Escolha por data: produção antes/depois de 07/12; homologação sempre nt009r2; padrão 07/12.
-- Conversão nt004/nt009r1 → nt009r2 idêntica à geração direta, mesmo número.
-- Trava: DPS inválida não chega ao transmissor e não consome número quando detectável antes.
-- Regressão: nota 3 da JR igual no leiaute de produção atual; timeouts de emissão/eventos inalterados.
+- E0640 com alíquota → DPS com `pAliq` na posição correta, válida no XSD de homologação (nt009r2) e no de produção (nt004/nt009r2).
+- E0640 sem alíquota → 422 antes da numeração, nenhum número reservado.
+- Município ativo/convênio confirmado → sem `pAliq`, mesmo com alíquota configurada.
+- Regime 1 (dentro do Simples) sem retenção → sem `pAliq`; o E0621 existente continua igual.
+- ISS retido com regime 2/3 → comportamento atual inalterado.
+- Validação do campo: faixa, casas decimais, recusa fora de ME/EPP regime 2/3, e PUT sem o campo limpando o valor.
+- OpenAPI e exemplos válidos.
 
-## Publicação
-Relatório com testes antes de publicar; publicar só com aprovação; depois aviso para refazer a emissão de teste da JR com novo id_externo e nova Idempotency-Key.
+## Fora do escopo
+- Não altera `transmissor/`, o leiaute nem outras regras fiscais; não publica sem aprovação.
+- Não configura a alíquota da JR: a VistoCash envia o valor pela API depois da publicação.
+
+## Resposta ao item 6 (DPS base nº 1 × assinada nº 2)
+Está correto e é intencional. Antes da numeração, a emissão monta a DPS com número provisório 1 e a guarda como "base": `Id` e `nDPS` com 1. Isso serve para validar a nota (regras e XSD) sem reservar número. No envio, o número reservado (aqui o 2) entra na DPS, que é assinada; a DPS assinada guardada é a que o governo recebeu. A base fica no caminho `dps-base/`, endereçado pelo SHA-256 do conteúdo. Duas notas só dividiriam o mesmo arquivo base se o XML fosse idêntico byte a byte, inclusive `dhEmi` com segundos, ou seja, na prática nunca entre notas diferentes. Se acontecer, o conteúdo é o mesmo, então não há troca de dados. A referência fica por nota em `fiscal_xml_files`.
+Melhoria opcional (não incluída): rotular a base como "pré-numeração" nas telas/exportações para evitar confusão.
