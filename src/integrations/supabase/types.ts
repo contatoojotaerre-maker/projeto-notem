@@ -1966,6 +1966,50 @@ export type Database = {
           },
         ]
       }
+      municipal_iss_rate_learnings: {
+        Row: {
+          cleared_at: string | null
+          cleared_by: string | null
+          created_at: string
+          environment: Database["public"]["Enums"]["environment"]
+          government_code: string
+          id: string
+          invoice_id: string
+          municipality_ibge_code: string
+          requires_rate: boolean
+        }
+        Insert: {
+          cleared_at?: string | null
+          cleared_by?: string | null
+          created_at?: string
+          environment: Database["public"]["Enums"]["environment"]
+          government_code: string
+          id?: string
+          invoice_id: string
+          municipality_ibge_code: string
+          requires_rate: boolean
+        }
+        Update: {
+          cleared_at?: string | null
+          cleared_by?: string | null
+          created_at?: string
+          environment?: Database["public"]["Enums"]["environment"]
+          government_code?: string
+          id?: string
+          invoice_id?: string
+          municipality_ibge_code?: string
+          requires_rate?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "municipal_iss_rate_learnings_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       municipalities: {
         Row: {
           ibge_code: string
