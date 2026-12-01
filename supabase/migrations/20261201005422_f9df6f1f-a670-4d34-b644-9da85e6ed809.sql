@@ -1,0 +1,3 @@
+ALTER TABLE public.company_fiscal_settings ADD COLUMN municipal_iss_rate_percent numeric(4,2);
+ALTER TABLE public.company_fiscal_settings ADD CONSTRAINT company_fiscal_settings_municipal_iss_rate_range CHECK (municipal_iss_rate_percent IS NULL OR (municipal_iss_rate_percent > 0 AND municipal_iss_rate_percent <= 5));
+ALTER TABLE public.company_fiscal_settings ADD CONSTRAINT company_fiscal_settings_municipal_iss_rate_regime CHECK (municipal_iss_rate_percent IS NULL OR (simples_nacional_option = 3 AND simples_nacional_regime IN (2,3)));

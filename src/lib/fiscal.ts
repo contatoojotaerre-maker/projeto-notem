@@ -2,6 +2,7 @@ import { z, integer } from './validation';
 import { normalizeCnpj } from './notem';
 import { IBSCBS_MESSAGES, allowedIbsCbsRegimes, defaultIbsCbsRegime } from './ibscbs';
 import { PIS_COFINS_UNSUPPORTED, pisCofinsFromColumns } from './pis-cofins';
+import { MUNICIPAL_ISS_RATE_NOT_ALLOWED, MUNICIPAL_ISS_RATE_RANGE, municipalRateApplies } from './municipal-iss-rate';
 export const CNPJ_LOCK_MESSAGE = 'O CNPJ não pode ser alterado porque a empresa já tem certificado ou série. Cadastre uma nova empresa.';
 export const fiscalIds = z.object({ company_id: z.string().uuid(), organization_id: z.string().uuid() });
 export function approximateTaxRuleError(option: number, mode: string): string | null {
@@ -28,6 +29,7 @@ export const fiscalSchema = fiscalIds.extend({
   approx_taxes_mode: z.enum(['percent_simples','percent_by_sphere','none']), approx_simples_percent: percent,
   approx_federal_percent: percent, approx_state_percent: percent, approx_municipal_percent: percent,
   ibscbs_simples_regime: integer().min(1).max(3).nullable().default(null),
+  municipal_iss_rate_percent: z.number().gt(0, MUNICIPAL_ISS_RATE_RANGE).max(5, MUNICIPAL_ISS_RATE_RANGE).refine(v => Math.abs(v * 100 - Math.round(v * 100)) < 1e-8, 'Use até duas casas decimais.').nullable().default(null),
   simples_iss_withholding_percent: z.number().min(1.8, 'A alíquota do ISS deve ser pelo menos 1,80%.').max(9.99).refine(v => Math.abs(v * 100 - Math.round(v * 100)) < 1e-8, 'Use até duas casas decimais.').nullable().default(null),
 }).superRefine((v,ctx) => {
   try { pisCofinsFromColumns(v); } catch { ctx.addIssue({code:'custom',path:['pis_cofins_cst'],message:PIS_COFINS_UNSUPPORTED}); }
@@ -36,6 +38,7 @@ export const fiscalSchema = fiscalIds.extend({
   const ruleError=approximateTaxRuleError(v.simples_nacional_option,v.approx_taxes_mode);
   if(ruleError) ctx.addIssue({code:'custom',path:['approx_taxes_mode'],message:ruleError});
   if (v.simples_iss_withholding_percent !== null && (v.simples_nacional_option !== 3 || v.simples_nacional_regime !== 1)) ctx.addIssue({code:'custom',path:['simples_iss_withholding_percent'],message:'A alíquota do ISS no Simples só pode ser informada para ME/EPP com ISS dentro do Simples (DAS).'});
+  if (v.municipal_iss_rate_percent !== null && !municipalRateApplies(v.simples_nacional_option, v.simples_nacional_regime)) ctx.addIssue({code:'custom',path:['municipal_iss_rate_percent'],message:MUNICIPAL_ISS_RATE_NOT_ALLOWED});
   if (v.ibscbs_simples_regime !== null && (v.simples_nacional_option !== 3 || !allowedIbsCbsRegimes(v.simples_nacional_regime).includes(v.ibscbs_simples_regime as 1|2|3))) ctx.addIssue({code:'custom',path:['ibscbs_simples_regime'],message:v.simples_nacional_option !== 3 ? 'O regime de apuração do IBS/CBS só se aplica a ME/EPP do Simples Nacional.' : IBSCBS_MESSAGES.regimeNotAllowed});
   if ((v.simples_nacional_option === 3) !== (v.simples_nacional_regime !== null)) ctx.addIssue({code:'custom',path:['simples_nacional_regime'],message:'Informe o regime de apuração somente para Optante ME/EPP.'});
   const spheres = [v.approx_federal_percent,v.approx_state_percent,v.approx_municipal_percent];
@@ -71,12 +74,13 @@ export function chooseSimples(form: FiscalForm, option: number): FiscalForm {
     approx_simples_percent:mode==='percent_simples'?form.approx_simples_percent:null,
     approx_federal_percent:mode==='percent_by_sphere'?form.approx_federal_percent:null,approx_state_percent:mode==='percent_by_sphere'?form.approx_state_percent:null,approx_municipal_percent:mode==='percent_by_sphere'?form.approx_municipal_percent:null,
     simples_iss_withholding_percent:option===3&&(form.simples_nacional_regime??1)===1?form.simples_iss_withholding_percent:null,
+    municipal_iss_rate_percent:municipalRateApplies(option,option===3?(form.simples_nacional_regime??1):null)?form.municipal_iss_rate_percent??null:null,
     ibscbs_simples_regime:option===3?(form.ibscbs_simples_regime!==null&&allowedIbsCbsRegimes(form.simples_nacional_regime??1).includes(form.ibscbs_simples_regime as 1|2|3)?form.ibscbs_simples_regime:defaultIbsCbsRegime(form.simples_nacional_regime??1)):null};
 }
 /** Changing the ISS regime (regApTribSN) resets the IBS/CBS regime to the default of the new ISS regime; `changed` drives the on-screen notice. */
 export function chooseIssRegime(form: FiscalForm, regime: number): { form: FiscalForm; changed: boolean } {
   const next = defaultIbsCbsRegime(regime); const changed = form.simples_nacional_option===3 && form.ibscbs_simples_regime !== next;
-  return { form: { ...form, simples_nacional_regime: regime, ibscbs_simples_regime: form.simples_nacional_option===3 ? next : null, simples_iss_withholding_percent: regime===1 ? form.simples_iss_withholding_percent : null }, changed };
+  return { form: { ...form, simples_nacional_regime: regime, ibscbs_simples_regime: form.simples_nacional_option===3 ? next : null, simples_iss_withholding_percent: regime===1 ? form.simples_iss_withholding_percent : null, municipal_iss_rate_percent: municipalRateApplies(form.simples_nacional_option, regime) ? form.municipal_iss_rate_percent ?? null : null }, changed };
 }
 export function fiscalSummary(form: FiscalForm): string {
   const company=form.simples_nacional_option===1?'Empresa não optante do Simples Nacional':form.simples_nacional_option===2?'Empresa do Simples Nacional (MEI)':'Empresa do Simples Nacional (ME/EPP)';

@@ -50,7 +50,7 @@ describe('PIS/COFINS: gravação e leitura na API', () => {
 
 describe('PIS/COFINS: retrato fiscal da nota', () => {
   it('montagem e persistência carregam 99/0; edição posterior não altera o retrato ou a DPS', async () => {
-    const fiscal = { ...settings, simples_nacional_regime: 3, approx_simples_percent: 8.3, pis_cofins_cst: '99', pis_cofins_withholding_type: '0' };
+    const fiscal = { ...settings, simples_nacional_regime: 3, approx_simples_percent: 8.3, pis_cofins_cst: '99', pis_cofins_withholding_type: '0', municipal_iss_rate_percent: 5 };
     let persisted: Record<string, unknown> | null = null;
     const f = tableDb({ companies: company, company_fiscal_settings: fiscal, company_service_profiles: { ...profile, service_code: '170901', nbs_code: '114044900' }, platform_settings: { nt009r1_production_starts_at: '2026-12-01T03:00:00Z', ibscbs_required_sandbox_from: '2027-01-01' } }, (name, args) => {
       if (name !== 'create_invoice_request') throw new Error(`RPC inesperada: ${name}`);

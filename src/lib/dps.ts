@@ -1,4 +1,5 @@
 import { z } from './validation';
+import { MUNICIPAL_ISS_RATE_NOT_ALLOWED, MUNICIPAL_ISS_RATE_RANGE } from './municipal-iss-rate';
 import { customerSchema, type Customer } from './customers';
 import { CNPJ_PATTERN, isAlphanumericCnpj, isValidCnpj, normalizeCnpj } from './notem';
 import { RuleError } from './rule-error';
@@ -15,7 +16,7 @@ const percent = (v: string) => { if (!/^\d{1,3}(\.\d{1,2})?$/.test(v)) throw new
 export type DpsInput = {
   environment: 'sandbox' | 'production'; emittedAt: string; competence: string; series: number; number: string;
   provider: { cnpj: string; municipality: string; municipalRegistration?: string | null; phone?: string | null; email?: string | null };
-  fiscal: { simples: 1 | 2 | 3; regime: 1 | 2 | 3 | null; ibsCbsRegime?: 1 | 2 | 3 | null; special: number; approximate: { mode: 'percent_simples' | 'percent_by_sphere' | 'none'; simples?: string | null; federal?: string | null; state?: string | null; municipal?: string | null }; withheldRate?: string | null; pisCofins?: PisCofins | null };
+  fiscal: { simples: 1 | 2 | 3; regime: 1 | 2 | 3 | null; ibsCbsRegime?: 1 | 2 | 3 | null; special: number; approximate: { mode: 'percent_simples' | 'percent_by_sphere' | 'none'; simples?: string | null; federal?: string | null; state?: string | null; municipal?: string | null }; withheldRate?: string | null; municipalRate?: string | null; pisCofins?: PisCofins | null };
   service: { code: string; municipalCode?: string | null; nbs?: string | null; description: string; taxation: 1 | 2 | 3 | 4; immunity?: number | null; withholding: 1 | 2 | 3; municipality?: string | null; simplesActivity?: string | null };
   customer?: Customer | null; values: { service: string; unconditional?: string; conditional?: string }; complementary?: string | null;
   substitution?: { accessKey: string; reason: SubstitutionReason; justification: string } | null;
@@ -60,6 +61,7 @@ export function buildDps(input: DpsInput, layout: DpsLayout) {
   if (serviceValue <= 0n || decimalUnits(unconditional) + decimalUnits(conditional) > serviceValue) throw new RuleError('Serviço deve ser positivo e descontos não podem superar seu valor.');
   const rateRequired = f.simples === 3 && f.regime === 1 && s.withholding !== 1;
   let rate = ''; if (rateRequired) { if (!f.withheldRate) throw new RuleError('Informe alíquota do ISS para ME/EPP com retenção (E0621).'); const v = percent(f.withheldRate); if (Number(v) < 1.8 || Number(v) > 9.99) throw new RuleError('Alíquota deve estar entre 1,80 e 9,99.'); rate = tag('pAliq', v); }
+  if (f.municipalRate) { if (f.simples !== 3 || (f.regime !== 2 && f.regime !== 3)) throw new RuleError(MUNICIPAL_ISS_RATE_NOT_ALLOWED); const v = percent(f.municipalRate); if (!(Number(v) > 0) || Number(v) > 5) throw new RuleError(MUNICIPAL_ISS_RATE_RANGE); rate = tag('pAliq', v); }
   const a = f.approximate; let approximate = '';
 
   if (a.mode === 'percent_simples') { if (!a.simples || a.federal != null || a.state != null || a.municipal != null) throw new RuleError('Confira o percentual do Simples.'); approximate = tag('pTotTribSN', percent(a.simples)); }

@@ -3870,6 +3870,11 @@ components:
           oneOf:
             - $ref: "#/components/schemas/Percentual"
             - type: "null"
+        aliquota_iss:
+          description: "Alíquota do ISS do município (pAliq), só para me_epp com iss_fora_do_simples ou tudo_fora_do_simples; maior que 0 e até 5.00. Enviada na nota apenas quando o governo exige (E0640). PUT substitui tudo: reenvie em todo PUT; ausente ou null remove."
+          oneOf:
+            - $ref: "#/components/schemas/Percentual"
+            - type: "null"
         regime_apuracao_ibscbs:
           type:
             - string
@@ -4608,6 +4613,7 @@ components:
           estadual: null
           municipal: null
         aliquota_iss_simples: null
+        aliquota_iss: null
         pis_cofins:
           cst: "99"
           tipo_retencao: "0"
@@ -4624,6 +4630,7 @@ components:
           estadual: null
           municipal: null
         aliquota_iss_simples: null
+        aliquota_iss: null
         regime_apuracao_ibscbs: pelo_simples
         imprimir_canhoto_danfse: false
         serie_dps: "00900"

@@ -128,4 +128,4 @@
 - [ ] Criar tarefa do Scheduler e uptime check — o dono cria no Google Cloud após publicar
 - [x] Publicado (17/11 21:13 Brasília)
 # Roadmap
-- [ ] E0640: relatório passo 1 (regras oficiais) → implementar aliquota_iss + aviso na situação → testes → relatório antes de publicar
+- [ ] E0640: implementado e testado; aguarda aprovação para publicar

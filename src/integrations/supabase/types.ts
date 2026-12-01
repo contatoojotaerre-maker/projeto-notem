@@ -706,6 +706,7 @@ export type Database = {
           created_by: string
           dps_series: number
           ibscbs_simples_regime: number | null
+          municipal_iss_rate_percent: number | null
           organization_id: string
           pis_cofins_cst: string | null
           pis_cofins_withholding_type: string | null
@@ -731,6 +732,7 @@ export type Database = {
           created_by: string
           dps_series: number
           ibscbs_simples_regime?: number | null
+          municipal_iss_rate_percent?: number | null
           organization_id: string
           pis_cofins_cst?: string | null
           pis_cofins_withholding_type?: string | null
@@ -756,6 +758,7 @@ export type Database = {
           created_by?: string
           dps_series?: number
           ibscbs_simples_regime?: number | null
+          municipal_iss_rate_percent?: number | null
           organization_id?: string
           pis_cofins_cst?: string | null
           pis_cofins_withholding_type?: string | null

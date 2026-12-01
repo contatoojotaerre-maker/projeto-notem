@@ -1,6 +1,7 @@
 // Pure, client-safe translation between the public API v1 contract (Portuguese, readable values)
 // and the current database codes. Shared by API routes, the panel and tests.
 import { z, email as zEmail } from './validation';
+import { MUNICIPAL_ISS_RATE_NOT_ALLOWED, MUNICIPAL_ISS_RATE_RANGE, MUNICIPAL_ISS_RATE_WARNING, municipalRateRequired, type AgreementQuery } from './municipal-iss-rate';
 import { DEFAULT_IBSCBS_REQUIRED_FROM, IBSCBS_REGIME_LABELS, allowedIbsCbsRegimes, ibsCbsMissingMessage, ibsCbsPendingWarning, serviceIbsCbsIssues, serviceNeedsReview, todayBr, type IbsCbsClassification, type ServiceIbsCbs } from './ibscbs';
 import { fiscalSchema, specialTaxRuleError, validReadinessCertificate } from './fiscal';
 import { PRODUCTION_AGREEMENT_404_MESSAGE, agreementUnavailableMessage, agreementWarning, certificateSituation } from './certificates';
@@ -110,23 +111,25 @@ const keys = <T extends object>(o: T) => Object.keys(o) as [keyof T & string, ..
 export const fiscalIn = z.strictObject({
   simples_nacional: z.enum(keys(simplesMap)), regime_apuracao_simples: z.enum(keys(regimeMap)).nullable().optional(), regime_especial: z.enum(keys(specialMap)),
   tributos_aproximados: z.strictObject({ modo: z.enum(keys(modeMap)), percentual_simples: pctIn.optional(), federal: pctIn.optional(), estadual: pctIn.optional(), municipal: pctIn.optional() }),
-  aliquota_iss_simples: pctIn.optional(), serie_dps: z.unknown().optional(), imprimir_canhoto_danfse: z.boolean().optional(), regime_apuracao_ibscbs: z.enum(keys(ibsCbsRegimeMap)).nullable().optional(),
+  aliquota_iss_simples: pctIn.optional(), aliquota_iss: pctIn.optional(), serie_dps: z.unknown().optional(), imprimir_canhoto_danfse: z.boolean().optional(), regime_apuracao_ibscbs: z.enum(keys(ibsCbsRegimeMap)).nullable().optional(),
   // Validate this optional business combination below, so every unsupported pair is 422, not 400.
   pis_cofins: z.unknown().optional(),
 });
-const fiscalFieldMap: Record<string, string> = { simples_nacional_option: 'simples_nacional', simples_nacional_regime: 'regime_apuracao_simples', special_tax_regime: 'regime_especial', approx_taxes_mode: 'tributos_aproximados.modo', approx_simples_percent: 'tributos_aproximados.percentual_simples', approx_federal_percent: 'tributos_aproximados.federal', approx_state_percent: 'tributos_aproximados.estadual', approx_municipal_percent: 'tributos_aproximados.municipal', simples_iss_withholding_percent: 'aliquota_iss_simples', ibscbs_simples_regime: 'regime_apuracao_ibscbs' };
+const fiscalFieldMap: Record<string, string> = { simples_nacional_option: 'simples_nacional', simples_nacional_regime: 'regime_apuracao_simples', special_tax_regime: 'regime_especial', approx_taxes_mode: 'tributos_aproximados.modo', approx_simples_percent: 'tributos_aproximados.percentual_simples', approx_federal_percent: 'tributos_aproximados.federal', approx_state_percent: 'tributos_aproximados.estadual', approx_municipal_percent: 'tributos_aproximados.municipal', simples_iss_withholding_percent: 'aliquota_iss_simples', municipal_iss_rate_percent: 'aliquota_iss', ibscbs_simples_regime: 'regime_apuracao_ibscbs' };
 /** Converts contract values to DB codes and applies the same rules as the panel (E0713, ISS do Simples). */
 export function fiscalToDb(v: z.infer<typeof fiscalIn>, ids: { company_id: string; organization_id: string }, dps_series: number | null, receipt=false) {
   let pis;
   try { pis = parsePisCofins(v.pis_cofins); } catch { throw fail(422, 'REGRA_DE_NEGOCIO', [{ campo: 'pis_cofins', mensagem: PIS_COFINS_UNSUPPORTED }]); }
   const n = (x: string | null | undefined) => (x === null || x === undefined ? null : Number(x)); const t = v.tributos_aproximados;
   const row = { ...ids, pis_cofins_cst: pis?.cst ?? null, pis_cofins_withholding_type: pis?.tipo_retencao ?? null, print_danfse_receipt:v.imprimir_canhoto_danfse??receipt, simples_nacional_option: simplesMap[v.simples_nacional], simples_nacional_regime: v.regime_apuracao_simples ? regimeMap[v.regime_apuracao_simples] : null, special_tax_regime: specialMap[v.regime_especial], dps_series,
-    approx_taxes_mode: modeMap[t.modo], approx_simples_percent: n(t.percentual_simples), approx_federal_percent: n(t.federal), approx_state_percent: n(t.estadual), approx_municipal_percent: n(t.municipal), simples_iss_withholding_percent: n(v.aliquota_iss_simples), ibscbs_simples_regime: v.regime_apuracao_ibscbs ? ibsCbsRegimeMap[v.regime_apuracao_ibscbs] : null };
+    approx_taxes_mode: modeMap[t.modo], approx_simples_percent: n(t.percentual_simples), approx_federal_percent: n(t.federal), approx_state_percent: n(t.estadual), approx_municipal_percent: n(t.municipal), simples_iss_withholding_percent: n(v.aliquota_iss_simples), municipal_iss_rate_percent: n(v.aliquota_iss), ibscbs_simples_regime: v.regime_apuracao_ibscbs ? ibsCbsRegimeMap[v.regime_apuracao_ibscbs] : null };
   const r = fiscalSchema.safeParse(row);
   if (!r.success) throw fail(422, 'REGRA_DE_NEGOCIO', zodDetails(r.error, fiscalFieldMap));
   return r.data;
 }
 const fiscalConstraintMap: Record<string, { campo: string; mensagem: string }> = {
+  company_fiscal_settings_municipal_iss_rate_range: { campo: 'aliquota_iss', mensagem: MUNICIPAL_ISS_RATE_RANGE },
+  company_fiscal_settings_municipal_iss_rate_regime: { campo: 'aliquota_iss', mensagem: MUNICIPAL_ISS_RATE_NOT_ALLOWED },
   company_fiscal_settings_pis_cofins_check: { campo: 'pis_cofins', mensagem: PIS_COFINS_UNSUPPORTED },
   company_fiscal_settings_check: { campo: 'regime_apuracao_simples', mensagem: 'Informe o regime de apuração apenas para ME/EPP (obrigatório nesse caso).' },
   company_fiscal_settings_check1: { campo: 'tributos_aproximados', mensagem: 'Os percentuais não combinam com o modo escolhido: percentual_simples exige só percentual_simples (somente ME/EPP); percentual_por_esfera exige federal, estadual e municipal; nao_informar é exclusivo de MEI e não aceita percentuais.' },
@@ -147,11 +150,11 @@ export function fiscalDbDetail(e: { code?: string; message: string }): { campo: 
   if (e.code === 'P0001') { const hit = fiscalTriggerMap.find(([re]) => re.test(e.message)); return hit ? { campo: hit[1], mensagem: e.message } : null; }
   return null;
 }
-export type FiscalRow = { simples_nacional_option: number; simples_nacional_regime: number | null; special_tax_regime: number; dps_series: number | null; approx_taxes_mode: string; approx_simples_percent: number | null; approx_federal_percent: number | null; approx_state_percent: number | null; approx_municipal_percent: number | null; simples_iss_withholding_percent: number | null; ibscbs_simples_regime?: number | null; pis_cofins_cst?: string | null; pis_cofins_withholding_type?: string | null };
+export type FiscalRow = { simples_nacional_option: number; simples_nacional_regime: number | null; special_tax_regime: number; dps_series: number | null; approx_taxes_mode: string; approx_simples_percent: number | null; approx_federal_percent: number | null; approx_state_percent: number | null; approx_municipal_percent: number | null; simples_iss_withholding_percent: number | null; municipal_iss_rate_percent?: number | null; ibscbs_simples_regime?: number | null; pis_cofins_cst?: string | null; pis_cofins_withholding_type?: string | null };
 export function fiscalOut(s: FiscalRow) {
   return { pis_cofins: pisCofinsFromColumns(s), imprimir_canhoto_danfse:('print_danfse_receipt' in s?s.print_danfse_receipt:false)===true, simples_nacional: rev(simplesMap)[s.simples_nacional_option] ?? null, regime_apuracao_simples: s.simples_nacional_regime === null ? null : rev(regimeMap)[s.simples_nacional_regime] ?? null, regime_especial: rev(specialMap)[s.special_tax_regime] ?? null,
     tributos_aproximados: { modo: rev(modeMap)[s.approx_taxes_mode] ?? null, percentual_simples: pct(s.approx_simples_percent), federal: pct(s.approx_federal_percent), estadual: pct(s.approx_state_percent), municipal: pct(s.approx_municipal_percent) },
-    aliquota_iss_simples: pct(s.simples_iss_withholding_percent), regime_apuracao_ibscbs: s.ibscbs_simples_regime ? rev(ibsCbsRegimeMap)[s.ibscbs_simples_regime] ?? null : null, serie_dps: s.dps_series === null ? null : String(s.dps_series).padStart(5, '0') };
+    aliquota_iss_simples: pct(s.simples_iss_withholding_percent), aliquota_iss: pct(s.municipal_iss_rate_percent), regime_apuracao_ibscbs: s.ibscbs_simples_regime ? rev(ibsCbsRegimeMap)[s.ibscbs_simples_regime] ?? null : null, serie_dps: s.dps_series === null ? null : String(s.dps_series).padStart(5, '0') };
 }
 
 // ---------- Services ----------
@@ -208,7 +211,7 @@ export function expiryMilestone(validUntil: string, now = Date.now()): '30' | '1
 }
 
 // ---------- Readiness ----------
-export type ReadinessInput = { company: { active: boolean; cnpj: string }; certificates: { status: string; cnpj: string; valid_from: string; valid_until: string }[]; settings: Record<string, unknown> | null; services: ({ active: boolean;iss_taxation?:number } & Partial<ServiceIbsCbs>)[]; ibsCbsRequiredFrom?: string; lastQuery: { created_at: string; http_status: number | null; response_body: string | null; error_code: string | null } | null };
+export type ReadinessInput = { company: { active: boolean; cnpj: string }; certificates: { status: string; cnpj: string; valid_from: string; valid_until: string }[]; settings: Record<string, unknown> | null; services: ({ active: boolean;iss_taxation?:number } & Partial<ServiceIbsCbs>)[]; ibsCbsRequiredFrom?: string; agreementQueries?: AgreementQuery[]; lastQuery: { created_at: string; http_status: number | null; response_body: string | null; error_code: string | null } | null };
 export type ReadinessItem = { item: string; ok: boolean | null; mensagem: string; verificado_em?: string | null };
 const dateBr = (v: string) => new Date(v).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
 export function computeReadiness(env: Env, i: ReadinessInput, now = Date.now()) {
@@ -242,6 +245,7 @@ export function computeReadiness(env: Env, i: ReadinessInput, now = Date.now()) 
   const pendingIbs = i.services.filter(s => s.active && s.service_code).filter(s => serviceIbsCbsIssues(s as ServiceIbsCbs).length > 0).length;
   if (todayBr(now) >= requiredFrom) itens.splice(4, 0, { item: 'classificacao_ibscbs', ok: pendingIbs === 0, mensagem: pendingIbs === 0 ? 'Classificação IBS/CBS completa nos serviços ativos.' : `${ibsCbsMissingMessage(requiredFrom)} Pendente em ${pendingIbs} ${pendingIbs === 1 ? 'serviço ativo' : 'serviços ativos'}.` });
   else if (pendingIbs > 0) avisos.push({ item: 'classificacao_ibscbs', mensagem: ibsCbsPendingWarning(requiredFrom) });
+  if (i.settings && i.settings['municipal_iss_rate_percent'] == null && municipalRateRequired(Number(i.settings['simples_nacional_option']), (i.settings['simples_nacional_regime'] as number | null) ?? null, i.agreementQueries ?? (i.lastQuery ? [i.lastQuery] : []))) avisos.push({ item: 'aliquota_iss', mensagem: MUNICIPAL_ISS_RATE_WARNING });
   if (Number(i.settings?.['simples_nacional_option']) === 3 && i.services.some(s => s.active && s.service_code && !s.simples_activity_code)) avisos.push({ item: 'atividade_simples', mensagem: 'Informe a atividade do Simples Nacional nos serviços ativos: ela será obrigatória no próximo leiaute da NFS-e.' });
   const pendencias = itens.filter(x => x.ok !== true && !(x.item === 'municipio' && municipalWarning)).map(x => x.item);
   return { ambiente: envLabel(env), pronta_para_emitir: pendencias.length === 0, itens, pendencias, avisos };
