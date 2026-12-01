@@ -1,5 +1,5 @@
 import type { Json } from '@/integrations/supabase/types';
-import { MUNICIPAL_RATE_REJECTIONS } from './municipal-iss-rate';
+import { MUNICIPAL_RATE_REJECTIONS, learningFromCodes } from './municipal-iss-rate';
 import type { DB } from './api.server';
 import { callTransmissor,TransmissorError } from './transmissor.server';
 import { readAuthorizedNfse } from './nfse-xml';
@@ -35,6 +35,12 @@ export async function persistInvoiceResult(db:DB,i:Invoice,patch:Patch,event:str
  }
  return r.data;
 }
+// Owner rule: E0640/E0635 teach the municipality+environment answer used by the next emissions (auditable, clearable).
+export async function recordRateLearning(db:DB,i:Pick<Invoice,'id'|'environment'|'provider_snapshot'>,codes:readonly string[]){
+ const l=learningFromCodes(codes);const m=(i.provider_snapshot as {municipality_ibge_code?:string}|null)?.municipality_ibge_code;if(!l||!m)return;
+ const r=await db.from('municipal_iss_rate_learnings').insert({municipality_ibge_code:m,environment:i.environment,requires_rate:l.requires_rate,government_code:l.government_code,invoice_id:i.id});
+ if(r.error)console.error(JSON.stringify({event:'municipal_iss_rate_learning_failed',invoice_id:i.id}));
+}
 export async function applyGovernmentReply(db:DB,i:Invoice,res:Transmission,request?:Request){
  const reply=res.resposta??{};const signedRef=await putXmlOptional(db,i.environment,'invoices',i.id,'signed_dps',res.dps_assinada);const signed=signedRef?{files:{signed_dps:signedRef}}:{};
  const xml=reply.corpo_json?.['nfseXml'];
@@ -44,7 +50,7 @@ export async function applyGovernmentReply(db:DB,i:Invoice,res:Transmission,requ
  if(reply.status===400||reply.status===403){
   let errors=governmentErrors(reply,i.id);
   // Owner rule: a municipal-rate refusal means the aderenteAmbienteNacional criterion may need adjusting; log it (no tax data).
-  {const codes=errors.map(x=>x.codigo_governo).filter(c=>(MUNICIPAL_RATE_REJECTIONS as readonly string[]).includes(String(c)));if(codes.length)console.warn(JSON.stringify({event:'municipal_iss_rate_rejection',invoice_id:i.id,environment:i.environment,codes}));}
+  {const codes=errors.map(x=>x.codigo_governo).filter(c=>(MUNICIPAL_RATE_REJECTIONS as readonly string[]).includes(String(c)));if(codes.length){console.warn(JSON.stringify({event:'municipal_iss_rate_rejection',invoice_id:i.id,environment:i.environment,codes}));await recordRateLearning(db,i,codes);}}
   // Substitution of a note whose key carries letters: explain the known defect of the official TSChaveNFSe.
   let substitutedKey:string|null=/<chSubstda>([0-9A-Z]{50})<\/chSubstda>/.exec(res.dps_assinada??'')?.[1]??null;
   if(!substitutedKey&&i.substitutes_invoice_id){const o=await db.from('invoices').select('access_key').eq('id',i.substitutes_invoice_id).eq('organization_id',i.organization_id).maybeSingle();substitutedKey=o.data?.access_key??null;}

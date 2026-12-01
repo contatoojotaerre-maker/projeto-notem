@@ -5,7 +5,8 @@ import { buildDps } from '../lib/dps';
 import { validateDpsXsd } from '../lib/dps-xsd.server';
 import { fiscalSchema } from '../lib/fiscal';
 import { computeReadiness, fiscalToDb, fiscalOut } from '../lib/api-contract';
-import { agreementActive, municipalRateRequired, MUNICIPAL_ISS_RATE_WARNING } from '../lib/municipal-iss-rate';
+import { agreementActive, learningFromCodes, municipalRateRequired, MUNICIPAL_ISS_RATE_WARNING } from '../lib/municipal-iss-rate';
+import { rejectionGuidance } from '../lib/rejection-guidance';
 import { fixture } from './dps-fixtures';
 
 const ok200 = (flag: number) => ({ http_status: 200, error_code: null, response_body: JSON.stringify({ parametrosConvenio: { aderenteAmbienteNacional: flag }, mensagem: 'ok' }) });
@@ -32,6 +33,39 @@ describe('Município "Ativo" pela consulta de convênio', () => {
     expect(municipalRateRequired(1, null, [empty404])).toBe(false);
     expect(municipalRateRequired(2, null, [empty404])).toBe(false);
   });
+});
+
+describe('Aprendizado por município e ambiente (E0640/E0635)', () => {
+  it('E0640 aprende "exige"; E0635 aprende "não exige"; outros códigos não ensinam', () => {
+    expect(learningFromCodes(['E0640'])).toEqual({ requires_rate: true, government_code: 'E0640' });
+    expect(learningFromCodes(['E0635'])).toEqual({ requires_rate: false, government_code: 'E0635' });
+    expect(learningFromCodes(['E0595'])).toBeNull();
+  });
+  it('o aprendido tem prioridade sobre o convênio', () => {
+    expect(municipalRateRequired(3, 3, [ok200(1)], { requires_rate: true })).toBe(true);
+    expect(municipalRateRequired(3, 3, [empty404], { requires_rate: false })).toBe(false);
+    expect(municipalRateRequired(3, 3, [empty404], null)).toBe(true);
+  });
+  it('MEI e regime dentro do Simples nunca enviam, mesmo com aprendizado', () => {
+    expect(municipalRateRequired(2, null, [], { requires_rate: true })).toBe(false);
+    expect(municipalRateRequired(3, 1, [], { requires_rate: true })).toBe(false);
+  });
+  it('mensagem da recusa diz que a configuração foi ajustada', () => {
+    expect(rejectionGuidance['E0640']?.mensagem).toBe('O governo exige a alíquota do ISS para este município; a configuração foi ajustada — emita novamente.');
+    expect(rejectionGuidance['E0635']?.mensagem).toBe('O governo não aceita a alíquota do ISS para este município; a configuração foi ajustada — emita novamente.');
+  });
+  it('recusa grava o aprendizado com município, ambiente e nota', async () => {
+    const { vi } = await import('vitest'); const { recordRateLearning } = await vi.importActual<typeof import('../lib/invoices.server')>('../lib/invoices.server');
+    const inserts: { table: string; row: unknown }[] = [];
+    const db = { from: (table: string) => ({ insert: async (row: unknown) => { inserts.push({ table, row }); return { error: null }; } }) };
+    await recordRateLearning(db as never, { id: 'n1', environment: 'sandbox', provider_snapshot: { municipality_ibge_code: '4216404' } } as never, ['E0640']);
+    expect(inserts).toEqual([{ table: 'municipal_iss_rate_learnings', row: { municipality_ibge_code: '4216404', environment: 'sandbox', requires_rate: true, government_code: 'E0640', invoice_id: 'n1' } }]);
+  });
+});
+
+describe('ISS retido no Simples: limite 5,00%', () => {
+  const row = (v: number) => fiscalSchema.safeParse({ company_id: '10000000-0000-4000-8000-000000000001', organization_id: '20000000-0000-4000-8000-000000000001', simples_nacional_option: 3, simples_nacional_regime: 1, special_tax_regime: 0, dps_series: 900, approx_taxes_mode: 'percent_simples', approx_simples_percent: 6, approx_federal_percent: null, approx_state_percent: null, approx_municipal_percent: null, simples_iss_withholding_percent: v });
+  it('aceita 5,00 e recusa 5,01', () => { expect(row(5).success).toBe(true); expect(row(5.01).success).toBe(false); });
 });
 
 describe('DPS com alíquota do município', () => {
@@ -91,9 +125,9 @@ describe('Emissão: E0640 antes da numeração', async () => {
   vi.mock('../lib/invoices.server', () => ({ sendInvoice: vi.fn(async (_db: unknown, invoice: unknown) => invoice) }));
   const { issueInvoice, apiIssueCtx } = await import('../lib/api-invoices.server');
   const { apiCtx, tableDb, company, settings, profile, ids } = await import('./fake-db');
-  const run = (rate: number | null) => {
+  const run = (rate: number | null, learned: { requires_rate: boolean } | null = null) => {
     let payload: Record<string, unknown> | null = null;
-    const f = tableDb({ companies: company, company_fiscal_settings: { ...settings, simples_nacional_regime: 3, approx_simples_percent: 8.3, municipal_iss_rate_percent: rate }, company_service_profiles: { ...profile, service_code: '170901', nbs_code: '114044900' }, platform_settings: { nt009r1_production_starts_at: '2026-12-07T03:00:00Z', ibscbs_required_sandbox_from: '2027-01-01' } }, (name, args) => {
+    const f = tableDb({ municipal_iss_rate_learnings: learned, companies: company, company_fiscal_settings: { ...settings, simples_nacional_regime: 3, approx_simples_percent: 8.3, municipal_iss_rate_percent: rate }, company_service_profiles: { ...profile, service_code: '170901', nbs_code: '114044900' }, platform_settings: { nt009r1_production_starts_at: '2026-12-07T03:00:00Z', ibscbs_required_sandbox_from: '2027-01-01' } }, (name, args) => {
       payload = structuredClone(args['_payload']) as Record<string, unknown>;
       return { data: { ...payload, id: ids.invoice_id, status: 'processing', dps_series: 900, dps_number: 1, created_at: '2026-11-30T01:00:00Z', updated_at: '2026-11-30T01:00:00Z' }, error: null };
     });
@@ -104,6 +138,10 @@ describe('Emissão: E0640 antes da numeração', async () => {
     const r = run(null);
     await expect(r.call).rejects.toMatchObject({ status: 422, code: 'REGRA_DE_NEGOCIO', details: [{ campo: 'configuracao_fiscal.aliquota_iss', mensagem: 'Informe a alíquota do ISS do município na configuração fiscal.' }] });
     expect(r.f.calls).toEqual([]);
+  });
+  it('aprendido "não exige" (E0635): emite sem alíquota e sem 422', async () => {
+    const r = run(null, { requires_rate: false }); await r.call;
+    expect((r.payload()?.['dps_input'] as { fiscal: { municipalRate: string | null } }).fiscal.municipalRate).toBeNull();
   });
   it('com alíquota: a DPS leva pAliq', async () => {
     const r = run(5); await r.call;

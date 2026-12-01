@@ -28,9 +28,24 @@ export function municipalRateApplies(simples: number, regime: number | null): bo
   return simples === 3 && (regime === 2 || regime === 3);
 }
 
-export function municipalRateRequired(simples: number, regime: number | null, rows: AgreementQuery[]): boolean {
-  return municipalRateApplies(simples, regime) && !agreementActive(rows);
+/** Owner rule: a government refusal (E0640 = requires, E0635 = refuses) learned per municipality + environment wins over the agreement field. */
+export type RateLearning = { requires_rate: boolean } | null | undefined;
+
+export function municipalRateRequired(simples: number, regime: number | null, rows: AgreementQuery[], learned?: RateLearning): boolean {
+  if (!municipalRateApplies(simples, regime)) return false;
+  if (learned) return learned.requires_rate;
+  return !agreementActive(rows);
 }
+
+/** Government code → learned answer; only these two teach the rule. */
+export function learningFromCodes(codes: readonly string[]): { requires_rate: boolean; government_code: 'E0640' | 'E0635' } | null {
+  if (codes.includes('E0640')) return { requires_rate: true, government_code: 'E0640' };
+  if (codes.includes('E0635')) return { requires_rate: false, government_code: 'E0635' };
+  return null;
+}
+
+export const MUNICIPAL_RATE_LEARNED_REQUIRES = 'O governo exige a alíquota do ISS para este município; a configuração foi ajustada — emita novamente.';
+export const MUNICIPAL_RATE_LEARNED_REFUSES = 'O governo não aceita a alíquota do ISS para este município; a configuração foi ajustada — emita novamente.';
 
 /** Government codes whose refusal means our municipal-rate decision was wrong; logged so the rule can be adjusted. */
 export const MUNICIPAL_RATE_REJECTIONS = ['E0640', 'E0635', 'E0595'] as const;

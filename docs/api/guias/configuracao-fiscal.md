@@ -38,7 +38,7 @@ descricao: Como informar Simples Nacional, regimes, tributos aproximados e PIS/C
 | `regime_especial` | `nenhum`, `ato_cooperado`, `estimativa`, `microempresa_municipal`, `notario_registrador`, `profissional_autonomo`, `sociedade_profissionais`, `outros` |
 | `pis_cofins` | opcional: somente `{ "cst": "99", "tipo_retencao": "0" }`. Ausente ou `null` remove a configuração; para manter, reenvie em **todo PUT** |
 | `tributos_aproximados.modo` | `percentual_simples` (somente ME/EPP), `percentual_por_esfera` (todos), `nao_informar` (somente MEI) |
-| `aliquota_iss_simples` | opcional; só `me_epp` + `dentro_do_simples`; mínimo `"1.80"`. Usada apenas em notas com ISS retido |
+| `aliquota_iss_simples` | opcional; só `me_epp` + `dentro_do_simples`; mínimo `"1.80"`, máximo `"5.00"`. Usada apenas em notas com ISS retido |
 | `aliquota_iss` | opcional; só `me_epp` com `iss_fora_do_simples` ou `tudo_fora_do_simples`; maior que `"0.00"` e até `"5.00"`, com até 2 casas. Ausente ou `null` remove; para manter, reenvie em **todo PUT**. Veja [Alíquota do ISS do município](#aliquota-do-iss-do-municipio) |
 | `regime_apuracao_ibscbs` | só para `me_epp`. Com `dentro_do_simples`: `pelo_simples` (padrão) ou `regime_regular`. Com `iss_fora_do_simples`: `cbs_simples_ibs_regular` (padrão) ou `regime_regular`. Com `tudo_fora_do_simples`: `regime_regular`. Ausente/`null` usa o padrão; ao trocar `regime_apuracao_simples`, o padrão volta a valer. Guardado agora; passa a ir na nota quando o governo ativar a próxima versão do leiaute (veja [Leiaute da NFS-e](leiaute-nt009.md)) |
 | `serie_dps` | somente leitura; série usada na numeração das notas da empresa, atribuída pela notem a partir de 00900 (até 49999). Séries que a empresa já usava são mantidas |
@@ -108,6 +108,10 @@ Para empresas ME/EPP que apuram o ISS fora do Simples (`iss_fora_do_simples` ou 
 - **Município não ativo:** a nota precisa levar a alíquota (E0640). A notem envia a `aliquota_iss` configurada. Sem ela, a emissão é recusada **antes de gerar o número da nota** com `422 REGRA_DE_NEGOCIO`, campo `configuracao_fiscal.aliquota_iss`, mensagem "Informe a alíquota do ISS do município na configuração fiscal.". Nenhum número é consumido.
 
 A notem considera o município ativo quando a verificação de convênio do ambiente responde com `aderenteAmbienteNacional = 1`. Com `0`, ou com resposta 404 sem conteúdo, considera não ativo. Se a verificação falhar, vale o último resultado válido daquele ambiente; sem nenhum, o município é tratado como não ativo. O governo não documenta oficialmente qual campo indica "Ativo"; o critério segue o comportamento observado em notas autorizadas.
+
+Se, mesmo assim, o governo recusar a nota com E0640 (exige a alíquota) ou E0635 (não aceita a alíquota), a notem registra essa resposta para o município e o ambiente, e ela passa a valer nas próximas emissões, acima da verificação de convênio. A nota recusada não é reenviada automaticamente; ela fica rejeitada com a mensagem "O governo exige a alíquota do ISS para este município; a configuração foi ajustada — emita novamente." (ou "O governo não aceita a alíquota do ISS para este município; a configuração foi ajustada — emita novamente."). Emita de novo com um novo `id_externo` e uma nova `Idempotency-Key`; se o governo passou a exigir a alíquota e ela não está configurada, informe `aliquota_iss` antes.
+
+A regra vale com ou sem retenção do ISS. MEI nunca envia alíquota.
 
 Quando a alíquota é exigida e não está configurada, `GET /empresas/{id}/situacao` mostra um aviso em `avisos` (item `aliquota_iss`), sem bloquear `pronta_para_emitir`: "Informe a alíquota do ISS do município na configuração fiscal: o governo exige para este município."
 

@@ -23,3 +23,4 @@
 
 - Transmissor failures on certificate upload: 503 TRANSMISSAO_INDISPONIVEL + Retry-After; public API messages never name the platform (shown to end customers); issuance/event timeouts stay fixed.
 - Municipal ISS rate (pAliq) for ME/EPP regime 2/3 lives in municipal-iss-rate.ts: sent only when the latest valid agreement answer is not aderenteAmbienteNacional=1 (404/0/none = not active), missing rate refused before numbering, readiness only warns; owner criterion because no official field defines "Ativo" and E0635 rejects pAliq for active municipalities.
+- Government E0640/E0635 refusals are stored per municipality+environment in the service-only, append-only `municipal_iss_rate_learnings` (clear by setting cleared_at/cleared_by) and override the agreement field; no automatic resend. Why: owner decision, the agreement field has no official meaning.

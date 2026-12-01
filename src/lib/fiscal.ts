@@ -30,7 +30,7 @@ export const fiscalSchema = fiscalIds.extend({
   approx_federal_percent: percent, approx_state_percent: percent, approx_municipal_percent: percent,
   ibscbs_simples_regime: integer().min(1).max(3).nullable().default(null),
   municipal_iss_rate_percent: z.number().gt(0, MUNICIPAL_ISS_RATE_RANGE).max(5, MUNICIPAL_ISS_RATE_RANGE).refine(v => Math.abs(v * 100 - Math.round(v * 100)) < 1e-8, 'Use até duas casas decimais.').nullable().default(null),
-  simples_iss_withholding_percent: z.number().min(1.8, 'A alíquota do ISS deve ser pelo menos 1,80%.').max(9.99).refine(v => Math.abs(v * 100 - Math.round(v * 100)) < 1e-8, 'Use até duas casas decimais.').nullable().default(null),
+  simples_iss_withholding_percent: z.number().min(1.8, 'A alíquota do ISS deve ser pelo menos 1,80%.').max(5, 'A alíquota do ISS deve ser no máximo 5,00%.').refine(v => Math.abs(v * 100 - Math.round(v * 100)) < 1e-8, 'Use até duas casas decimais.').nullable().default(null),
 }).superRefine((v,ctx) => {
   try { pisCofinsFromColumns(v); } catch { ctx.addIssue({code:'custom',path:['pis_cofins_cst'],message:PIS_COFINS_UNSUPPORTED}); }
   const specialError=specialTaxRuleError(v.simples_nacional_option,v.simples_nacional_regime,v.special_tax_regime);

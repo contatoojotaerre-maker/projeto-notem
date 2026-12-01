@@ -4,8 +4,8 @@
  * internal services, people or storage (see src/test/docs-site.test.ts).
  */
 export const rejectionGuidance:Record<string,{campo:string;mensagem:string}>={
- E0640:{campo:'configuracao_fiscal.aliquota_iss',mensagem:'O governo exige a alíquota do ISS para este município (E0640). Informe a alíquota do ISS do município na configuração fiscal e emita novamente com um novo id_externo.'},
- E0635:{campo:'configuracao_fiscal.aliquota_iss',mensagem:'O governo não aceita a alíquota do ISS para este município, porque ele já usa a alíquota cadastrada no sistema nacional (E0635). Verifique novamente o município na situação da empresa e emita de novo com um novo id_externo.'},
+ E0640:{campo:'configuracao_fiscal.aliquota_iss',mensagem:'O governo exige a alíquota do ISS para este município; a configuração foi ajustada — emita novamente.'},
+ E0635:{campo:'configuracao_fiscal.aliquota_iss',mensagem:'O governo não aceita a alíquota do ISS para este município; a configuração foi ajustada — emita novamente.'},
  E0595:{campo:'configuracao_fiscal.aliquota_iss',mensagem:'O governo não aceita alíquota do ISS acima de 5% (E0595). Confira a alíquota na configuração fiscal.'},
  E0855:{campo:'servico_id',mensagem:'O governo exige a classificação IBS/CBS para esta competência (E0855). Classifique o serviço (NBS, classificação tributária e indicador de operação) e emita novamente. Se a obrigatoriedade do IBS/CBS na notem ainda não começou para este ambiente, fale com o suporte da notem.'},
  E0322:{campo:'servico.codigo_nbs',mensagem:'O governo exige o código NBS quando a nota leva IBS/CBS (E0322). Informe o NBS no cadastro do serviço.'},

@@ -1,0 +1,1 @@
+CREATE INDEX municipal_iss_rate_learnings_invoice_idx ON public.municipal_iss_rate_learnings (invoice_id);
