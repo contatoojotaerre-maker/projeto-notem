@@ -20,18 +20,19 @@ export type Database = {
           actor_id: string | null
           actor_is_platform_admin: boolean
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           id: string
           organization_id: string | null
           target_id: string | null
           target_type: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
           actor_is_platform_admin?: boolean
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           organization_id?: string | null
           target_id?: string | null
@@ -42,7 +43,7 @@ export type Database = {
           actor_id?: string | null
           actor_is_platform_admin?: boolean
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           organization_id?: string | null
           target_id?: string | null
@@ -61,6 +62,7 @@ export type Database = {
           generated_at: string | null
           nsu: number
         }
+        ComputedFields: never
         Insert: {
           access_key?: string | null
           cnpj: string
@@ -104,6 +106,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           claim_token?: string | null
           cnpj: string
@@ -153,6 +156,7 @@ export type Database = {
           slot: number
           token: string
         }
+        ComputedFields: never
         Insert: {
           lease_until: string
           scope: string
@@ -180,6 +184,7 @@ export type Database = {
           response_body: Json | null
           status_code: number | null
         }
+        ComputedFields: never
         Insert: {
           body_hash: string
           created_at?: string
@@ -221,6 +226,7 @@ export type Database = {
           scope: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           bucket: string
           hits?: number
@@ -245,6 +251,7 @@ export type Database = {
           updated_by: string | null
           window_seconds: number
         }
+        ComputedFields: never
         Insert: {
           bucket: string
           created_at?: string
@@ -290,6 +297,7 @@ export type Database = {
           response_body: Json | null
           status_code: number
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           created_at?: string
@@ -368,6 +376,7 @@ export type Database = {
           result: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           company_id: string
@@ -406,6 +415,7 @@ export type Database = {
           created_at: string
           milestone: string
         }
+        ComputedFields: never
         Insert: {
           certificate_id: string
           created_at?: string
@@ -453,6 +463,7 @@ export type Database = {
           updated_at: string
           updated_by: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           change_origin?: Database["public"]["Enums"]["change_origin"]
@@ -538,6 +549,7 @@ export type Database = {
           organization_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           data: string
@@ -580,6 +592,7 @@ export type Database = {
           valid_from: string
           valid_until: string
         }
+        ComputedFields: never
         Insert: {
           cnpj: string
           company_id: string
@@ -627,20 +640,21 @@ export type Database = {
           company_id: string
           created_at: string
           created_by: string
-          customer_data: Json
+          customer_data: NonNullable<Json>
           external_id: string | null
           id: string
           organization_id: string
           updated_at: string
           updated_by: string
         }
+        ComputedFields: never
         Insert: {
           change_origin?: Database["public"]["Enums"]["change_origin"]
           changed_by_integration_id?: string | null
           company_id: string
           created_at?: string
           created_by: string
-          customer_data: Json
+          customer_data: NonNullable<Json>
           external_id?: string | null
           id?: string
           organization_id: string
@@ -653,7 +667,7 @@ export type Database = {
           company_id?: string
           created_at?: string
           created_by?: string
-          customer_data?: Json
+          customer_data?: NonNullable<Json>
           external_id?: string | null
           id?: string
           organization_id?: string
@@ -718,6 +732,7 @@ export type Database = {
           updated_at: string
           updated_by: string
         }
+        ComputedFields: never
         Insert: {
           approx_federal_percent?: number | null
           approx_municipal_percent?: number | null
@@ -795,6 +810,7 @@ export type Database = {
           ready: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           environment: Database["public"]["Enums"]["environment"]
@@ -846,6 +862,7 @@ export type Database = {
           updated_at: string
           updated_by: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           change_origin?: Database["public"]["Enums"]["change_origin"]
@@ -948,6 +965,7 @@ export type Database = {
           iso2: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           iso2: string
           name: string
@@ -970,6 +988,7 @@ export type Database = {
           series: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cnpj: string
           company_id: string
@@ -1012,6 +1031,7 @@ export type Database = {
           reason: string
           stage: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           environment: Database["public"]["Enums"]["environment"]
@@ -1041,6 +1061,7 @@ export type Database = {
           source_sha256: string
           version: string
         }
+        ComputedFields: never
         Insert: {
           catalog: string
           loaded_at?: string
@@ -1070,6 +1091,7 @@ export type Database = {
           size: number
           stored_size: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           kind: string
@@ -1103,6 +1125,7 @@ export type Database = {
           service: string
           system: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_ms?: number | null
@@ -1127,7 +1150,7 @@ export type Database = {
       }
       health_alerts: {
         Row: {
-          details: Json
+          details: NonNullable<Json>
           key: string
           last_notified_at: string | null
           last_notified_kind: string | null
@@ -1139,8 +1162,9 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          details?: Json
+          details?: NonNullable<Json>
           key: string
           last_notified_at?: string | null
           last_notified_kind?: string | null
@@ -1153,7 +1177,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          details?: Json
+          details?: NonNullable<Json>
           key?: string
           last_notified_at?: string | null
           last_notified_kind?: string | null
@@ -1173,15 +1197,16 @@ export type Database = {
           created_at: string
           id: string
           overall: string
-          result: Json
+          result: NonNullable<Json>
           trigger: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
           id?: string
           overall: string
-          result: Json
+          result: NonNullable<Json>
           trigger: string
         }
         Update: {
@@ -1189,7 +1214,7 @@ export type Database = {
           created_at?: string
           id?: string
           overall?: string
-          result?: Json
+          result?: NonNullable<Json>
           trigger?: string
         }
         Relationships: []
@@ -1203,6 +1228,7 @@ export type Database = {
           last_test_email_at: string | null
           lease_until: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
           last_email_error?: string | null
@@ -1238,6 +1264,7 @@ export type Database = {
           requires_taxation: boolean
           simples_revenue_type: string | null
         }
+        ComputedFields: never
         Insert: {
           catalog_version: string
           cbs_reduction_percent: number
@@ -1285,6 +1312,7 @@ export type Database = {
           operation_type: string
           supply_characteristic: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           catalog_version?: string | null
@@ -1314,30 +1342,31 @@ export type Database = {
       ibscbs_service_correlations: {
         Row: {
           catalog_version: string
-          classifications: Json
+          classifications: NonNullable<Json>
           item_description: string | null
-          nbs: Json
-          operation_indicators: Json
+          nbs: NonNullable<Json>
+          operation_indicators: NonNullable<Json>
           service_item: string
           simples_activity: string | null
           simples_activity_description: string | null
         }
+        ComputedFields: never
         Insert: {
           catalog_version: string
-          classifications?: Json
+          classifications?: NonNullable<Json>
           item_description?: string | null
-          nbs?: Json
-          operation_indicators?: Json
+          nbs?: NonNullable<Json>
+          operation_indicators?: NonNullable<Json>
           service_item: string
           simples_activity?: string | null
           simples_activity_description?: string | null
         }
         Update: {
           catalog_version?: string
-          classifications?: Json
+          classifications?: NonNullable<Json>
           item_description?: string | null
-          nbs?: Json
-          operation_indicators?: Json
+          nbs?: NonNullable<Json>
+          operation_indicators?: NonNullable<Json>
           service_item?: string
           simples_activity?: string | null
           simples_activity_description?: string | null
@@ -1350,6 +1379,7 @@ export type Database = {
           integration_id: string
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           integration_id: string
@@ -1391,6 +1421,7 @@ export type Database = {
           revoked_at: string | null
           revoked_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -1453,6 +1484,7 @@ export type Database = {
           organization_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           company_scope: string
@@ -1509,6 +1541,7 @@ export type Database = {
           status: Database["public"]["Enums"]["invitation_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -1556,7 +1589,7 @@ export type Database = {
           created_at: string
           disposition: string
           dps_id: string
-          government_response: Json
+          government_response: NonNullable<Json>
           id: string
           invoice_id: string
           number: number
@@ -1564,11 +1597,12 @@ export type Database = {
           series: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           disposition: string
           dps_id: string
-          government_response: Json
+          government_response: NonNullable<Json>
           id?: string
           invoice_id: string
           number: number
@@ -1580,7 +1614,7 @@ export type Database = {
           created_at?: string
           disposition?: string
           dps_id?: string
-          government_response?: Json
+          government_response?: NonNullable<Json>
           id?: string
           invoice_id?: string
           number?: number
@@ -1608,16 +1642,17 @@ export type Database = {
       invoice_events: {
         Row: {
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           id: string
           invoice_id: string
           organization_id: string
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           invoice_id: string
           organization_id: string
@@ -1626,7 +1661,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           invoice_id?: string
           organization_id?: string
@@ -1651,7 +1686,7 @@ export type Database = {
           company_id: string
           created_at: string
           environment: Database["public"]["Enums"]["environment"]
-          government_errors: Json
+          government_errors: NonNullable<Json>
           government_response: Json | null
           id: string
           idempotency_key: string
@@ -1673,6 +1708,7 @@ export type Database = {
           updated_at: string
           verification_started_at: string | null
         }
+        ComputedFields: never
         Insert: {
           can_request_analysis?: boolean
           claim_token?: string | null
@@ -1680,7 +1716,7 @@ export type Database = {
           company_id: string
           created_at?: string
           environment: Database["public"]["Enums"]["environment"]
-          government_errors?: Json
+          government_errors?: NonNullable<Json>
           government_response?: Json | null
           id?: string
           idempotency_key: string
@@ -1709,7 +1745,7 @@ export type Database = {
           company_id?: string
           created_at?: string
           environment?: Database["public"]["Enums"]["environment"]
-          government_errors?: Json
+          government_errors?: NonNullable<Json>
           government_response?: Json | null
           id?: string
           idempotency_key?: string
@@ -1784,8 +1820,8 @@ export type Database = {
           environment: Database["public"]["Enums"]["environment"]
           external_id: string | null
           external_number_retries: number
-          fiscal_snapshot: Json
-          government_errors: Json
+          fiscal_snapshot: NonNullable<Json>
+          government_errors: NonNullable<Json>
           government_values: Json | null
           id: string
           idempotency_key: string | null
@@ -1797,13 +1833,13 @@ export type Database = {
           nfse_number: string | null
           organization_id: string
           pending_operation: Json | null
-          provider_snapshot: Json
+          provider_snapshot: NonNullable<Json>
           request_hash: string | null
-          restrictions: Json
-          sent_values: Json
-          service_location: Json
+          restrictions: NonNullable<Json>
+          sent_values: NonNullable<Json>
+          service_location: NonNullable<Json>
           service_profile_id: string | null
-          service_snapshot: Json
+          service_snapshot: NonNullable<Json>
           status: string
           substituted_by_invoice_id: string | null
           substitutes_invoice_id: string | null
@@ -1811,6 +1847,7 @@ export type Database = {
           updated_by: string
           verification_started_at: string | null
         }
+        ComputedFields: never
         Insert: {
           access_key?: string | null
           authorized_at?: string | null
@@ -1832,8 +1869,8 @@ export type Database = {
           environment: Database["public"]["Enums"]["environment"]
           external_id?: string | null
           external_number_retries?: number
-          fiscal_snapshot: Json
-          government_errors?: Json
+          fiscal_snapshot: NonNullable<Json>
+          government_errors?: NonNullable<Json>
           government_values?: Json | null
           id?: string
           idempotency_key?: string | null
@@ -1845,13 +1882,13 @@ export type Database = {
           nfse_number?: string | null
           organization_id: string
           pending_operation?: Json | null
-          provider_snapshot: Json
+          provider_snapshot: NonNullable<Json>
           request_hash?: string | null
-          restrictions?: Json
-          sent_values: Json
-          service_location: Json
+          restrictions?: NonNullable<Json>
+          sent_values: NonNullable<Json>
+          service_location: NonNullable<Json>
           service_profile_id?: string | null
-          service_snapshot: Json
+          service_snapshot: NonNullable<Json>
           status?: string
           substituted_by_invoice_id?: string | null
           substitutes_invoice_id?: string | null
@@ -1880,8 +1917,8 @@ export type Database = {
           environment?: Database["public"]["Enums"]["environment"]
           external_id?: string | null
           external_number_retries?: number
-          fiscal_snapshot?: Json
-          government_errors?: Json
+          fiscal_snapshot?: NonNullable<Json>
+          government_errors?: NonNullable<Json>
           government_values?: Json | null
           id?: string
           idempotency_key?: string | null
@@ -1893,13 +1930,13 @@ export type Database = {
           nfse_number?: string | null
           organization_id?: string
           pending_operation?: Json | null
-          provider_snapshot?: Json
+          provider_snapshot?: NonNullable<Json>
           request_hash?: string | null
-          restrictions?: Json
-          sent_values?: Json
-          service_location?: Json
+          restrictions?: NonNullable<Json>
+          sent_values?: NonNullable<Json>
+          service_location?: NonNullable<Json>
           service_profile_id?: string | null
-          service_snapshot?: Json
+          service_snapshot?: NonNullable<Json>
           status?: string
           substituted_by_invoice_id?: string | null
           substitutes_invoice_id?: string | null
@@ -1978,6 +2015,7 @@ export type Database = {
           municipality_ibge_code: string
           requires_rate: boolean
         }
+        ComputedFields: never
         Insert: {
           cleared_at?: string | null
           cleared_by?: string | null
@@ -2017,6 +2055,7 @@ export type Database = {
           state: string
           state_name: string
         }
+        ComputedFields: never
         Insert: {
           ibge_code: string
           name: string
@@ -2046,6 +2085,7 @@ export type Database = {
           response_body: string | null
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -2090,6 +2130,7 @@ export type Database = {
           description: string
           formatted_code: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           description: string
@@ -2113,6 +2154,7 @@ export type Database = {
           run_date: string
           updated: number
         }
+        ComputedFields: never
         Insert: {
           checked?: number
           company_id: string
@@ -2165,6 +2207,7 @@ export type Database = {
           webhook_emitted_at: string | null
           webhook_type: string | null
         }
+        ComputedFields: never
         Insert: {
           access_key: string
           adn_type?: string | null
@@ -2238,15 +2281,16 @@ export type Database = {
           nfse_number: string | null
           provider_cnpj: string | null
           provider_name: string | null
-          restrictions: Json
+          restrictions: NonNullable<Json>
           status: string
           substituted_by_key: string | null
           substitutes_key: string | null
-          summary: Json
+          summary: NonNullable<Json>
           taker_document: string | null
           taker_name: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_key: string
           authorized_at?: string | null
@@ -2267,11 +2311,11 @@ export type Database = {
           nfse_number?: string | null
           provider_cnpj?: string | null
           provider_name?: string | null
-          restrictions?: Json
+          restrictions?: NonNullable<Json>
           status?: string
           substituted_by_key?: string | null
           substitutes_key?: string | null
-          summary?: Json
+          summary?: NonNullable<Json>
           taker_document?: string | null
           taker_name?: string | null
           updated_at?: string
@@ -2296,11 +2340,11 @@ export type Database = {
           nfse_number?: string | null
           provider_cnpj?: string | null
           provider_name?: string | null
-          restrictions?: Json
+          restrictions?: NonNullable<Json>
           status?: string
           substituted_by_key?: string | null
           substitutes_key?: string | null
-          summary?: Json
+          summary?: NonNullable<Json>
           taker_document?: string | null
           taker_name?: string | null
           updated_at?: string
@@ -2322,6 +2366,7 @@ export type Database = {
           last_requested_at: string
           purpose: string
         }
+        ComputedFields: never
         Insert: {
           access_key: string
           environment: Database["public"]["Enums"]["environment"]
@@ -2344,6 +2389,7 @@ export type Database = {
           role: Database["public"]["Enums"]["org_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2385,6 +2431,7 @@ export type Database = {
           type: Database["public"]["Enums"]["organization_type"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -2411,6 +2458,7 @@ export type Database = {
           created_by: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -2446,6 +2494,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           health_alert_recipients?: string[]
           health_alerts_enabled?: boolean
@@ -2487,6 +2536,7 @@ export type Database = {
           theme: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -2534,6 +2584,7 @@ export type Database = {
           path: string
           request_id: string
         }
+        ComputedFields: never
         Insert: {
           acknowledged_at?: string | null
           acknowledged_by?: string | null
@@ -2596,6 +2647,7 @@ export type Database = {
           description: string
           group_description: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           description: string
@@ -2614,6 +2666,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           last_success_at: string
           name: string
@@ -2637,6 +2690,7 @@ export type Database = {
           message: string
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           endpoint_id: string
@@ -2698,6 +2752,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attempt: number
           claim_token?: string | null
@@ -2801,9 +2856,10 @@ export type Database = {
           updated_at: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
-          auth_configured?: boolean | null
+          auth_configured?: never
           auth_header?: string | null
           auth_value?: Json | null
           company_id?: string | null
@@ -2828,7 +2884,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
-          auth_configured?: boolean | null
+          auth_configured?: never
           auth_header?: string | null
           auth_value?: Json | null
           company_id?: string | null
@@ -2883,9 +2939,10 @@ export type Database = {
           id: string
           integration_id: string
           organization_id: string
-          payload: Json
+          payload: NonNullable<Json>
           type: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -2893,7 +2950,7 @@ export type Database = {
           id: string
           integration_id: string
           organization_id: string
-          payload: Json
+          payload: NonNullable<Json>
           type: string
         }
         Update: {
@@ -2903,7 +2960,7 @@ export type Database = {
           id?: string
           integration_id?: string
           organization_id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           type?: string
         }
         Relationships: [
@@ -2926,6 +2983,7 @@ export type Database = {
           id: string
           reserved: number
         }
+        ComputedFields: never
         Insert: {
           completed?: number
           created_at?: string
@@ -2954,6 +3012,7 @@ export type Database = {
           id: string
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id: string
           created_at?: string
@@ -3045,7 +3104,7 @@ export type Database = {
           company_id: string
           created_at: string
           environment: Database["public"]["Enums"]["environment"]
-          government_errors: Json
+          government_errors: NonNullable<Json>
           government_response: Json | null
           id: string
           idempotency_key: string
@@ -3083,7 +3142,7 @@ export type Database = {
           company_id: string
           created_at: string
           environment: Database["public"]["Enums"]["environment"]
-          government_errors: Json
+          government_errors: NonNullable<Json>
           government_response: Json | null
           id: string
           idempotency_key: string
@@ -3113,7 +3172,10 @@ export type Database = {
         }
       }
       claim_health_run: { Args: { _manual: boolean }; Returns: string }
-      claim_health_test_email: { Args: never; Returns: boolean }
+      claim_health_test_email: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       claim_invoice_dispatch: {
         Args: { _id: string; _org: string }
         Returns: {
@@ -3137,8 +3199,8 @@ export type Database = {
           environment: Database["public"]["Enums"]["environment"]
           external_id: string | null
           external_number_retries: number
-          fiscal_snapshot: Json
-          government_errors: Json
+          fiscal_snapshot: NonNullable<Json>
+          government_errors: NonNullable<Json>
           government_values: Json | null
           id: string
           idempotency_key: string | null
@@ -3150,13 +3212,13 @@ export type Database = {
           nfse_number: string | null
           organization_id: string
           pending_operation: Json | null
-          provider_snapshot: Json
+          provider_snapshot: NonNullable<Json>
           request_hash: string | null
-          restrictions: Json
-          sent_values: Json
-          service_location: Json
+          restrictions: NonNullable<Json>
+          sent_values: NonNullable<Json>
+          service_location: NonNullable<Json>
           service_profile_id: string | null
-          service_snapshot: Json
+          service_snapshot: NonNullable<Json>
           status: string
           substituted_by_invoice_id: string | null
           substitutes_invoice_id: string | null
@@ -3194,8 +3256,8 @@ export type Database = {
           environment: Database["public"]["Enums"]["environment"]
           external_id: string | null
           external_number_retries: number
-          fiscal_snapshot: Json
-          government_errors: Json
+          fiscal_snapshot: NonNullable<Json>
+          government_errors: NonNullable<Json>
           government_values: Json | null
           id: string
           idempotency_key: string | null
@@ -3207,13 +3269,13 @@ export type Database = {
           nfse_number: string | null
           organization_id: string
           pending_operation: Json | null
-          provider_snapshot: Json
+          provider_snapshot: NonNullable<Json>
           request_hash: string | null
-          restrictions: Json
-          sent_values: Json
-          service_location: Json
+          restrictions: NonNullable<Json>
+          sent_values: NonNullable<Json>
+          service_location: NonNullable<Json>
           service_profile_id: string | null
-          service_snapshot: Json
+          service_snapshot: NonNullable<Json>
           status: string
           substituted_by_invoice_id: string | null
           substitutes_invoice_id: string | null
@@ -3257,7 +3319,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      cleanup_health_data: { Args: never; Returns: undefined }
+      cleanup_health_data: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       create_fiscal_event_request: { Args: { _payload: Json }; Returns: Json }
       create_integration: {
         Args: { _actor: string; _org: string; _payload: Json }
@@ -3286,8 +3351,8 @@ export type Database = {
           environment: Database["public"]["Enums"]["environment"]
           external_id: string | null
           external_number_retries: number
-          fiscal_snapshot: Json
-          government_errors: Json
+          fiscal_snapshot: NonNullable<Json>
+          government_errors: NonNullable<Json>
           government_values: Json | null
           id: string
           idempotency_key: string | null
@@ -3299,13 +3364,13 @@ export type Database = {
           nfse_number: string | null
           organization_id: string
           pending_operation: Json | null
-          provider_snapshot: Json
+          provider_snapshot: NonNullable<Json>
           request_hash: string | null
-          restrictions: Json
-          sent_values: Json
-          service_location: Json
+          restrictions: NonNullable<Json>
+          sent_values: NonNullable<Json>
+          service_location: NonNullable<Json>
           service_profile_id: string | null
-          service_snapshot: Json
+          service_snapshot: NonNullable<Json>
           status: string
           substituted_by_invoice_id: string | null
           substitutes_invoice_id: string | null
@@ -3343,8 +3408,8 @@ export type Database = {
           environment: Database["public"]["Enums"]["environment"]
           external_id: string | null
           external_number_retries: number
-          fiscal_snapshot: Json
-          government_errors: Json
+          fiscal_snapshot: NonNullable<Json>
+          government_errors: NonNullable<Json>
           government_values: Json | null
           id: string
           idempotency_key: string | null
@@ -3356,13 +3421,13 @@ export type Database = {
           nfse_number: string | null
           organization_id: string
           pending_operation: Json | null
-          provider_snapshot: Json
+          provider_snapshot: NonNullable<Json>
           request_hash: string | null
-          restrictions: Json
-          sent_values: Json
-          service_location: Json
+          restrictions: NonNullable<Json>
+          sent_values: NonNullable<Json>
+          service_location: NonNullable<Json>
           service_profile_id: string | null
-          service_snapshot: Json
+          service_snapshot: NonNullable<Json>
           status: string
           substituted_by_invoice_id: string | null
           substitutes_invoice_id: string | null
@@ -3381,7 +3446,10 @@ export type Database = {
         Args: { _company: string; _org: string }
         Returns: string
       }
-      disable_failing_webhooks: { Args: never; Returns: number }
+      disable_failing_webhooks: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       emit_nfse_event_webhook: {
         Args: { _event: string; _nota: Json }
         Returns: number
@@ -3427,7 +3495,7 @@ export type Database = {
           company_id: string
           created_at: string
           environment: Database["public"]["Enums"]["environment"]
-          government_errors: Json
+          government_errors: NonNullable<Json>
           government_response: Json | null
           id: string
           idempotency_key: string
@@ -3486,8 +3554,8 @@ export type Database = {
           environment: Database["public"]["Enums"]["environment"]
           external_id: string | null
           external_number_retries: number
-          fiscal_snapshot: Json
-          government_errors: Json
+          fiscal_snapshot: NonNullable<Json>
+          government_errors: NonNullable<Json>
           government_values: Json | null
           id: string
           idempotency_key: string | null
@@ -3499,13 +3567,13 @@ export type Database = {
           nfse_number: string | null
           organization_id: string
           pending_operation: Json | null
-          provider_snapshot: Json
+          provider_snapshot: NonNullable<Json>
           request_hash: string | null
-          restrictions: Json
-          sent_values: Json
-          service_location: Json
+          restrictions: NonNullable<Json>
+          sent_values: NonNullable<Json>
+          service_location: NonNullable<Json>
           service_profile_id: string | null
-          service_snapshot: Json
+          service_snapshot: NonNullable<Json>
           status: string
           substituted_by_invoice_id: string | null
           substitutes_invoice_id: string | null
@@ -3538,7 +3606,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      health_snapshot: { Args: never; Returns: Json }
+      health_snapshot: { Args: Record<PropertyKey, never>; Returns: Json }
       ibscbs_regime_allowed: {
         Args: { _iss_regime: number; _value: number }
         Returns: boolean
@@ -3561,7 +3629,7 @@ export type Database = {
         }[]
       }
       is_org_member: { Args: { org_id: string }; Returns: boolean }
-      is_platform_admin: { Args: never; Returns: boolean }
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_valid_cnpj: { Args: { value: string }; Returns: boolean }
       list_org_notes: {
         Args: {
@@ -3708,8 +3776,8 @@ export type Database = {
           environment: Database["public"]["Enums"]["environment"]
           external_id: string | null
           external_number_retries: number
-          fiscal_snapshot: Json
-          government_errors: Json
+          fiscal_snapshot: NonNullable<Json>
+          government_errors: NonNullable<Json>
           government_values: Json | null
           id: string
           idempotency_key: string | null
@@ -3721,13 +3789,13 @@ export type Database = {
           nfse_number: string | null
           organization_id: string
           pending_operation: Json | null
-          provider_snapshot: Json
+          provider_snapshot: NonNullable<Json>
           request_hash: string | null
-          restrictions: Json
-          sent_values: Json
-          service_location: Json
+          restrictions: NonNullable<Json>
+          sent_values: NonNullable<Json>
+          service_location: NonNullable<Json>
           service_profile_id: string | null
-          service_snapshot: Json
+          service_snapshot: NonNullable<Json>
           status: string
           substituted_by_invoice_id: string | null
           substitutes_invoice_id: string | null
@@ -3743,7 +3811,7 @@ export type Database = {
         }
       }
       pending_invitations: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
           organization_id: string
@@ -3753,7 +3821,7 @@ export type Database = {
         }[]
       }
       platform_support_contact: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           support_email: string
           support_whatsapp: string
@@ -3780,7 +3848,10 @@ export type Database = {
         }
         Returns: undefined
       }
-      release_health_run: { Args: never; Returns: undefined }
+      release_health_run: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       replace_company_certificate: {
         Args: {
           _cnpj: string
@@ -3863,8 +3934,8 @@ export type Database = {
           environment: Database["public"]["Enums"]["environment"]
           external_id: string | null
           external_number_retries: number
-          fiscal_snapshot: Json
-          government_errors: Json
+          fiscal_snapshot: NonNullable<Json>
+          government_errors: NonNullable<Json>
           government_values: Json | null
           id: string
           idempotency_key: string | null
@@ -3876,13 +3947,13 @@ export type Database = {
           nfse_number: string | null
           organization_id: string
           pending_operation: Json | null
-          provider_snapshot: Json
+          provider_snapshot: NonNullable<Json>
           request_hash: string | null
-          restrictions: Json
-          sent_values: Json
-          service_location: Json
+          restrictions: NonNullable<Json>
+          sent_values: NonNullable<Json>
+          service_location: NonNullable<Json>
           service_profile_id: string | null
-          service_snapshot: Json
+          service_snapshot: NonNullable<Json>
           status: string
           substituted_by_invoice_id: string | null
           substitutes_invoice_id: string | null
