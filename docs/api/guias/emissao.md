@@ -110,6 +110,11 @@ Na recusa do governo, cada item de `erro.detalhes` traz `campo` e `mensagem` em 
 - **A nota só é dada como não emitida quando o governo confirma.** Se depois de 15 minutos o governo informar que não existe nota para aquele pedido, a nota fica rejeitada com a mensagem **“O governo não gerou esta nota”**. Falhas de conexão nessa consulta não encerram a verificação.
 - **Se a notem tiver certeza de que o pedido não chegou ao governo**, por exemplo porque o governo estava fora do ar, a resposta é `503 GOVERNO_INDISPONIVEL`. Repita com a mesma `Idempotency-Key`: a nota mantém a mesma série e o mesmo número.
 
+## Data e hora de emissão
+A notem define a data e hora de emissão da DPS: hora atual de Brasília menos 3 minutos, nunca antes de 00:00:00 do mesmo dia (−03:00). Assim a emissão não fica à frente do relógio do governo. Sem `competencia` no pedido, vale a data atual de Brasília.
+
+Se o governo ainda recusar com **E0008** (emissão posterior ao processamento), a nota fica recusada e o número é usado: emita de novo com novo `id_externo` e nova `Idempotency-Key`.
+
 ## Número já usado (E0014)
 A notem atribui a cada empresa uma série a partir de **00900** (até 49999) e preserva séries e números que a empresa já usava. Se o governo recusar a nota só porque o número já foi usado (E0014 — já existe uma nota da empresa com essa série e número, por exemplo emitida por outro sistema), a notem tenta sozinha os números seguintes, até cinco vezes.
 

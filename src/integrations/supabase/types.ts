@@ -1617,6 +1617,7 @@ export type Database = {
           created_at: string
           disposition: string
           dps_id: string
+          government_processed_at: string | null
           government_response: NonNullable<Json>
           id: string
           invoice_id: string
@@ -1630,6 +1631,7 @@ export type Database = {
           created_at?: string
           disposition: string
           dps_id: string
+          government_processed_at?: string | null
           government_response: NonNullable<Json>
           id?: string
           invoice_id: string
@@ -1642,6 +1644,7 @@ export type Database = {
           created_at?: string
           disposition?: string
           dps_id?: string
+          government_processed_at?: string | null
           government_response?: NonNullable<Json>
           id?: string
           invoice_id?: string
