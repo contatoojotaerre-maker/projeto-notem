@@ -24,7 +24,7 @@ export const rejectionGuidance:Record<string,{campo:string;mensagem:string}>={
  E0240:{campo:'tomador.endereco.cep',mensagem:'O CEP do tomador não existe ou não pertence ao município informado. Confira o CEP e o código do município.'},
  E0190:{campo:'tomador.documento',mensagem:'O CNPJ do tomador não foi encontrado na Receita. Confira os números e o cadastro na data de competência.'},
  E0207:{campo:'tomador.documento',mensagem:'O CPF do tomador não foi encontrado na Receita. Confira os números e o cadastro na data de competência.'},
- E0008:{campo:'emitida_em',mensagem:'A data e hora de emissão estão posteriores ao processamento pelo governo. Confira o relógio e tente novamente com a mesma chave.'},
+ E0008:{campo:'emitida_em',mensagem:'A data e hora de emissão ficaram posteriores ao processamento pelo governo. Esta nota foi recusada e o número foi usado. Emita novamente com novo id_externo e nova Idempotency-Key.'},
  E0015:{campo:'competencia',mensagem:'A competência não pode ser posterior à emissão. Informe uma data igual ou anterior à emissão.'},
  E0822:{campo:'cancelamento',mensagem:'O prazo de cancelamento definido pelo município expirou. Você pode solicitar a análise fiscal do cancelamento à prefeitura.'},
  E0823:{campo:'cancelamento',mensagem:'O valor da nota está acima do limite que o município permite cancelar diretamente. Você pode solicitar a análise fiscal do cancelamento à prefeitura.'},
