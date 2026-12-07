@@ -51,6 +51,8 @@ export async function applyGovernmentReply(db:DB,i:Invoice,res:Transmission,requ
   let errors=governmentErrors(reply,i.id);
   // Owner rule: a municipal-rate refusal means the aderenteAmbienteNacional criterion may need adjusting; log it (no tax data).
   {const codes=errors.map(x=>x.codigo_governo).filter(c=>(MUNICIPAL_RATE_REJECTIONS as readonly string[]).includes(String(c)));if(codes.length){console.warn(JSON.stringify({event:'municipal_iss_rate_rejection',invoice_id:i.id,environment:i.environment,codes}));await recordRateLearning(db,i,codes);}}
+  // Owner rule 07/12/2026: an old-layout production DPS refused with E1235 may mean the government switched layouts.
+  {const {rejectionLayoutSignal,recordLayoutSignals}=await import('./layout-signals.server');const sig=rejectionLayoutSignal(i.environment,i.id,res.dps_assinada,errors.map(x=>x.codigo_governo));if(sig)await recordLayoutSignals(db,i.environment,[sig]);}
   // Substitution of a note whose key carries letters: explain the known defect of the official TSChaveNFSe.
   let substitutedKey:string|null=/<chSubstda>([0-9A-Z]{50})<\/chSubstda>/.exec(res.dps_assinada??'')?.[1]??null;
   if(!substitutedKey&&i.substitutes_invoice_id){const o=await db.from('invoices').select('access_key').eq('id',i.substitutes_invoice_id).eq('organization_id',i.organization_id).maybeSingle();substitutedKey=o.data?.access_key??null;}

@@ -35,7 +35,8 @@ export type BlockId =
   | "notas_paradas"
   | "erros_api"
   | "certificados"
-  | "validacao_xsd";
+  | "validacao_xsd"
+  | "leiaute_governo";
 
 type Named = {
   organization: string;
@@ -69,6 +70,12 @@ export type HealthSnapshot = {
   xsd_bypass?: Partial<
     Record<Env, { day: number; last_at: string | null; last_reason: string | null }>
   >;
+  /** Signs that the government's production layout changed while notem still sends nt004. Optional for old snapshots. */
+  layout_signals?: {
+    production_old_layout: boolean;
+    since: string | null;
+    signals: Partial<Record<LayoutSignalKind, { count: number; last_at: string; last_reference: string }>>;
+  };
   government: {
     environment: Env;
     system: GovSystem;
@@ -80,6 +87,7 @@ export type HealthSnapshot = {
     last_outcomes: GovOutcome[] | null;
   }[];
 };
+export type LayoutSignalKind = "adn_nt009" | "nt004_e1235";
 export type TransmissorPing = { ok: boolean; ms: number | null; version: string | null };
 
 export type Problem = { key: string; title: string; detail: string; block: BlockId };
@@ -503,6 +511,49 @@ export function evaluateHealth(input: {
     lines: [],
     limits:
       "Toda DPS é conferida com o esquema oficial antes do envio; inválida não é enviada. Problema: alguma emissão seguiu sem validação (validador indisponível) nas últimas 24 h.",
+  });
+
+  // Government layout in production (owner rule 07/12/2026: production stays nt004 until the government really switches)
+  const ls = s.layout_signals;
+  const lItems: Block["items"] = [];
+  if (ls?.production_old_layout) {
+    const adn = ls.signals.adn_nt009, rej = ls.signals.nt004_e1235;
+    lItems.push({
+      state: adn ? "problema" : "ok",
+      text: adn
+        ? `ADN: ${count(adn.count, "nota de produção baixada", "notas de produção baixadas")} já no leiaute NT 009 (última ${brDateTime(adn.last_at)}, chave ${adn.last_reference})`
+        : "ADN: nenhuma nota de produção baixada no leiaute NT 009",
+    });
+    lItems.push({
+      state: rej ? "problema" : "ok",
+      text: rej
+        ? `Emissão: ${count(rej.count, "DPS no leiaute antigo recusada", "DPS no leiaute antigo recusadas")} com E1235 (última ${brDateTime(rej.last_at)}, nota ${rej.last_reference})`
+        : "Emissão: nenhuma DPS no leiaute antigo recusada com E1235",
+    });
+    if (adn)
+      problems.push({
+        key: "leiaute_governo:adn_nt009",
+        block: "leiaute_governo",
+        title: "governo já emite no leiaute NT 009 em produção",
+        detail: `A sincronização ADN baixou ${int(adn.count)} nota(s) de produção cuja DPS já está no leiaute NT 009 (release 2 ou posterior), enquanto a notem ainda envia no leiaute antigo. Última: ${brDateTime(adn.last_at)} (Brasília), chave ${adn.last_reference}. Avalie trocar a data de início do NT 009 em produção.`,
+      });
+    if (rej)
+      problems.push({
+        key: "leiaute_governo:nt004_e1235",
+        block: "leiaute_governo",
+        title: "DPS no leiaute antigo recusada com E1235 em produção",
+        detail: `${int(rej.count)} DPS de produção no leiaute antigo foram recusadas com E1235 (falha no esquema XML). Pode indicar que o governo trocou o leiaute. Última: ${brDateTime(rej.last_at)} (Brasília), nota ${rej.last_reference}. Avalie trocar a data de início do NT 009 em produção.`,
+      });
+  } else lItems.push({ state: "ok", text: "Produção já está no leiaute NT 009: sinais não são acompanhados" });
+  push({
+    id: "leiaute_governo",
+    title: "Leiaute do governo em produção",
+    state: worst(lItems.map((i) => i.state)),
+    lastInfoAt: s.now,
+    items: lItems,
+    lines: [],
+    limits:
+      "Enquanto a produção usa o leiaute antigo: problema quando uma nota de produção baixada do ADN já vem no NT 009, ou quando uma DPS no leiaute antigo é recusada com E1235. Só sinais após a última troca da data de início.",
   });
 
   const attention = blocks

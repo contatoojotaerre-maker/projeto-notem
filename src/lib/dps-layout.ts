@@ -174,3 +174,14 @@ function moveDest(xml: string, atRoot: boolean): string {
   if (out.includes("<indDest>") !== out.includes("<IBSCBS>")) throw new Error("DPS_BASE_INVALIDA");
   return out;
 }
+
+/** Layout of the DPS inside an NFS-e (e.g. from the ADN), or null when it cannot be read. Never throws. */
+export function dpsLayoutInNfse(xml: string): DpsLayout | null {
+  const m = /<DPS[\s>][\s\S]*?<\/DPS>/.exec(xml);
+  if (!m) return null;
+  try {
+    return detectDpsLayout(m[0]);
+  } catch {
+    return null;
+  }
+}

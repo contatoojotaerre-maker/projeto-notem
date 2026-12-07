@@ -1148,6 +1148,34 @@ export type Database = {
         }
         Relationships: []
       }
+      government_layout_signals: {
+        Row: {
+          created_at: string
+          environment: Database["public"]["Enums"]["environment"]
+          id: number
+          kind: string
+          layout: string
+          reference: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          environment: Database["public"]["Enums"]["environment"]
+          id?: never
+          kind: string
+          layout: string
+          reference: string
+        }
+        Update: {
+          created_at?: string
+          environment?: Database["public"]["Enums"]["environment"]
+          id?: never
+          kind?: string
+          layout?: string
+          reference?: string
+        }
+        Relationships: []
+      }
       health_alerts: {
         Row: {
           details: NonNullable<Json>

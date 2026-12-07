@@ -164,6 +164,7 @@ async function runCursor(db: DB, c: Claimed, opts: { deadline: number; now: () =
     }
     const items = await Promise.all(o.items.map(readDistributed)); const valid = items.filter(i => i.nsu !== null);
     if (!valid.length) return stop({ kind: 'error', code: 'RESPOSTA_INVALIDA', message: errorMessages['RESPOSTA_INVALIDA']! });
+    { const { adnLayoutSignals, recordLayoutSignals } = await import('./layout-signals.server'); const sig = adnLayoutSignals(c.environment, valid); if (sig.length) await recordLayoutSignals(db, c.environment, sig); }
     const next = Math.max(nsu, ...valid.map(i => i.nsu! + 1));
     req = { ...req, position: next };
     const n = await finish(await itemsWithFiles(db, c.environment, valid), { ...cursorPatch(o, 0, opts.now(), next), request: req, continue: true });
