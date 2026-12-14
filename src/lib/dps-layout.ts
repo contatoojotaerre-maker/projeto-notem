@@ -4,7 +4,9 @@
 // production since 24/11/2026, production with releases 1-3 on 07/12/2026: indDest mandatory at the root of infDPS);
 // nt009r4 = release 4 (Simples Nacional: regApIBSCBSSN, cAtvSN; Anexo VI v1.04.01), off until an admin sets its start
 // per environment; it has no official XSD yet, so it is tested by the Anexo VI structure.
-export type DpsLayout = "nt004" | "nt009r1" | "nt009r2" | "nt009r4";
+export type DpsLayout = "nt004" | "nt009r1" | "nt009r2" | "nt009v102" | "nt009r4";
+/** Value of the versao attribute of the DPS root and of pedRegEvento: 1.01 endpoint (old) or 1.02 endpoint (NT 009, 08/12/2026). */
+export type LayoutVersion = "1.01" | "1.02";
 export type LayoutProfile = {
   label: string;
   finNFSe: boolean;
@@ -13,6 +15,7 @@ export type LayoutProfile = {
   destAtRoot: boolean;
   simplesIbsCbs: boolean;
   cServOrder: readonly string[];
+  xmlVersion: LayoutVersion;
 };
 const R1_CSERV = ["cTribNac", "cTribMun", "cNBS", "cIntContrib", "xDescServ"] as const;
 export const DPS_LAYOUTS: Record<DpsLayout, LayoutProfile> = {
@@ -24,6 +27,7 @@ export const DPS_LAYOUTS: Record<DpsLayout, LayoutProfile> = {
     destAtRoot: false,
     simplesIbsCbs: false,
     cServOrder: ["cTribNac", "cTribMun", "xDescServ", "cNBS", "cIntContrib"],
+    xmlVersion: "1.01",
   },
   nt009r1: {
     label: "NT 009 (release 1)",
@@ -33,6 +37,7 @@ export const DPS_LAYOUTS: Record<DpsLayout, LayoutProfile> = {
     destAtRoot: false,
     simplesIbsCbs: false,
     cServOrder: R1_CSERV,
+    xmlVersion: "1.01",
   },
   nt009r2: {
     label: "NT 009 (release 2)",
@@ -42,6 +47,19 @@ export const DPS_LAYOUTS: Record<DpsLayout, LayoutProfile> = {
     destAtRoot: true,
     simplesIbsCbs: false,
     cServOrder: R1_CSERV,
+    xmlVersion: "1.01",
+  },
+  // Official 1.02 package of 08/12/2026: same DPS structure notem builds as release 2 (emitRepres, gDesconto order and
+  // the 10 real-estate adjustments are groups notem never sends); only versao="1.02" and the 1.02 endpoint differ.
+  nt009v102: {
+    label: "NT 009 — versão 1.02 (XSD de 08/12/2026)",
+    finNFSe: true,
+    alphanumericCnpj: true,
+    ibsCbs: true,
+    destAtRoot: true,
+    simplesIbsCbs: false,
+    cServOrder: R1_CSERV,
+    xmlVersion: "1.02",
   },
   nt009r4: {
     label: "NT 009 (release 4 — Simples Nacional, Anexo VI v1.04.01)",
@@ -51,6 +69,7 @@ export const DPS_LAYOUTS: Record<DpsLayout, LayoutProfile> = {
     destAtRoot: true,
     simplesIbsCbs: true,
     cServOrder: ["cTribNac", "cTribMun", "cNBS", "cAtvSN", "cIntContrib", "xDescServ"],
+    xmlVersion: "1.01",
   },
 };
 export const LAYOUT_NOT_CONVERTIBLE = "DPS_LEIAUTE_NAO_CONVERSIVEL";
@@ -78,10 +97,14 @@ export function chooseDpsLayout(
   now: Date | number,
   productionStart?: string | null,
   r4Start?: string | null,
+  v102Start?: string | null,
 ): DpsLayout {
   const at = typeof now === "number" ? now : now.getTime();
   const r4 = Date.parse(r4Start ?? "");
   if (Number.isFinite(r4) && at >= r4) return "nt009r4";
+  // Version 1.02 per environment from its configured start (empty = off). Moving the date back returns to 1.01.
+  const v102 = Date.parse(v102Start ?? "");
+  if (Number.isFinite(v102) && at >= v102) return "nt009v102";
   if (environment === "sandbox") return "nt009r2";
   const parsed = Date.parse(productionStart ?? "");
   const start = Number.isFinite(parsed) ? parsed : Date.parse(DEFAULT_NT009R1_PRODUCTION_START);
@@ -96,6 +119,21 @@ const header = (xml: string) => {
 };
 /** Layout of a DPS built by notem: finNFSe inside the infDPS header (between tpEmit and cLocEmi) only exists in NT 009. */
 export function detectDpsLayout(xml: string): DpsLayout {
+  const structure = detectStructure(xml);
+  return structure === "nt009r2" && dpsXmlVersion(xml) === "1.02" ? "nt009v102" : structure;
+}
+/** versao attribute of the DPS root ("1.01" when absent or unreadable). */
+export function dpsXmlVersion(xml: string): LayoutVersion {
+  const m = /<DPS\b[^>]*\bversao="([^"]+)"/.exec(xml);
+  return m?.[1] === "1.02" ? "1.02" : "1.01";
+}
+function withDpsVersion(xml: string, v: LayoutVersion) {
+  const out = xml.replace(/(<DPS\b[^>]*\bversao=")[^"]+(")/, `$1${v}$2`);
+  if (dpsXmlVersion(out) !== v) throw new Error("DPS_BASE_INVALIDA");
+  return out;
+}
+const structural = (l: DpsLayout): DpsLayout => (l === "nt009v102" ? "nt009r2" : l);
+function detectStructure(xml: string): DpsLayout {
   const [a, b] = header(xml);
   if (!xml.slice(a, b).includes("<finNFSe>")) return "nt004";
   // Releases 2 and 4 always carry indDest at the root of infDPS (before serv); release 1 only inside IBSCBS.
@@ -115,6 +153,12 @@ export function orderCServ(children: Record<string, string>, layout: DpsLayout) 
  * sent after it, on paths that already allow sending. Tests prove it equals buildDps(input, target).
  */
 export function convertDpsLayout(xml: string, target: DpsLayout): string {
+  if (detectDpsLayout(xml) === target) return xml;
+  // Version (1.01/1.02) is only the root attribute: convert the structure, then set the version of the target.
+  const out = convertStructure(withDpsVersion(xml, "1.01"), structural(target));
+  return withDpsVersion(out, DPS_LAYOUTS[target].xmlVersion);
+}
+function convertStructure(xml: string, target: DpsLayout): string {
   const source = detectDpsLayout(xml);
   if (source === target) return xml;
   // nt009r4 needs data absent from earlier bases (regApIBSCBSSN, cAtvSN): never converted; the send is "not sent".

@@ -129,3 +129,12 @@
 - [x] Publicado (17/11 21:13 Brasília)
 # Roadmap
 - [ ] E0640: implementado e testado; aguarda aprovação para publicar
+
+## Versão 1.02 do leiaute — pedido de 14/12 19:01 UTC
+- [x] XSD 1.02 oficial em docs/referencias e no código; perfil nt009v102; DPS e cancelamento 1.02
+- [x] Datas por ambiente (homologação, produção, ADN /v2) com trava "transmissor v6"; volta para 1.01 sem perder notas
+- [x] ADN com cursor por versão, sem duplicar notas; especificação do transmissor em docs/interno/leiaute-v102-transmissor.md
+- [x] Testes: XSD 1.02, nota real anonimizada, cancelamento 1.02, troca de data, ida e volta
+- [ ] Publicar — aguarda aprovação do dono
+- [ ] Ligar 1.02 em homologação — aguarda transmissor v6 na Saúde
+- [ ] Ligar 1.02 em produção — aguarda ok do dono (antes de 01/01/2027)

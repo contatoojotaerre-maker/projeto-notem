@@ -10,6 +10,12 @@ import r2Dps from "./xsd/schemas/nt009r2/DPS_v1.01.xsd?raw";
 import r2Complex from "./xsd/schemas/nt009r2/tiposComplexos_v1.01.xsd?raw";
 import r2Simple from "./xsd/schemas/nt009r2/tiposSimples_v1.01.xsd?raw";
 import r2Dsig from "./xsd/schemas/nt009r2/xmldsig-core-schema.xsd?raw";
+import v102Dps from "./xsd/schemas/nt009v102/DPS_v1.02.xsd?raw";
+import v102Complex from "./xsd/schemas/nt009v102/tiposComplexos_v1.02.xsd?raw";
+import v102Simple from "./xsd/schemas/nt009v102/tiposSimples_v1.02.xsd?raw";
+import v102Dsig from "./xsd/schemas/nt009v102/xmldsig-core-schema.xsd?raw";
+import v102PedReg from "./xsd/schemas/nt009v102/pedRegEvento_v1.02.xsd?raw";
+import v102Events from "./xsd/schemas/nt009v102/tiposEventos_v1.02.xsd?raw";
 
 export type XsdResult =
   | { status: "valid" }
@@ -23,7 +29,17 @@ export const DPS_XSD_INVALID_PREFLIGHT_MESSAGE =
 // Official defect of the 09/02/2026 package: ^/$ are literals in XSD patterns; corrected only in memory (approved).
 const SERIES_OFFICIAL = 'value="^0{0,4}\\d{1,5}$"',
   SERIES_FIXED = 'value="0{0,4}\\d{1,5}"';
-function sources(layout: DpsLayout): Record<string, string> | null {
+type SchemaKey = DpsLayout | "pedRegEvento_v1.02";
+const V102_BASE = {
+  "tiposComplexos_v1.02.xsd": v102Complex,
+  "tiposSimples_v1.02.xsd": v102Simple,
+  "xmldsig-core-schema.xsd": v102Dsig,
+};
+/** Root file of each schema set (the first key of sources()). */
+function sources(layout: SchemaKey): Record<string, string> | null {
+  if (layout === "nt009v102") return { "DPS_v1.02.xsd": v102Dps, ...V102_BASE };
+  if (layout === "pedRegEvento_v1.02")
+    return { "pedRegEvento_v1.02.xsd": v102PedReg, "tiposEventos_v1.02.xsd": v102Events, ...V102_BASE };
   if (layout === "nt004") {
     if (nt004Simple.split(SERIES_OFFICIAL).length !== 2) throw new Error("XSD_SERIE_PADRAO_MUDOU");
     return {
@@ -46,7 +62,7 @@ function sources(layout: DpsLayout): Record<string, string> | null {
 type Lib = typeof import("./xsd/vendor/index.mjs");
 type Validator = { validate(doc: unknown): void };
 let libPromise: Promise<Lib> | null = null;
-const validators = new Map<DpsLayout, Validator>();
+const validators = new Map<SchemaKey, Validator>();
 let active: Record<string, Uint8Array> = {};
 const open = new Map<number, { b: Uint8Array; o: number }>();
 let nextFd = 1;
@@ -89,7 +105,7 @@ async function lib(): Promise<Lib> {
     throw e;
   }
 }
-async function validatorFor(layout: DpsLayout): Promise<Validator | null> {
+async function validatorFor(layout: SchemaKey): Promise<Validator | null> {
   const cached = validators.get(layout);
   if (cached) return cached;
   const src = sources(layout);
@@ -97,9 +113,8 @@ async function validatorFor(layout: DpsLayout): Promise<Validator | null> {
   const l = await lib();
   const enc = new TextEncoder();
   active = Object.fromEntries(Object.entries(src).map(([k, v]) => [k, enc.encode(v)]));
-  const schemaDoc = l.XmlDocument.fromString(src["DPS_v1.01.xsd"]!, {
-    url: "mem:///DPS_v1.01.xsd",
-  });
+  const root = Object.keys(src)[0]!;
+  const schemaDoc = l.XmlDocument.fromString(src[root]!, { url: `mem:///${root}` });
   const v = l.XsdValidator.fromDoc(schemaDoc) as unknown as Validator;
   validators.set(layout, v);
   return v;
@@ -113,6 +128,13 @@ export function forceDpsXsdUnavailableForTests(reason: string | null) {
 
 /** Validates an unsigned or signed DPS against the official XSD of its layout. Never throws. */
 export async function validateDpsXsd(xml: string, layout: DpsLayout): Promise<XsdResult> {
+  return validateXsd(xml, layout);
+}
+/** Event request (pedRegEvento) of the 1.02 package; the 1.01 events keep their current checks. Never throws. */
+export async function validateEventXsdV102(xml: string): Promise<XsdResult> {
+  return validateXsd(xml, "pedRegEvento_v1.02");
+}
+async function validateXsd(xml: string, layout: SchemaKey): Promise<XsdResult> {
   let v: Validator | null;
   let l: Lib;
   if (forcedUnavailable) return { status: "unavailable", reason: forcedUnavailable };

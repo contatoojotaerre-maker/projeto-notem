@@ -76,7 +76,7 @@ export async function companySyncStatus(db: DB, org: string, companyId: string, 
   const c = await db.from('companies').select('id,cnpj').eq('id', companyId).eq('organization_id', org).maybeSingle();
   if (c.error) throw new Error('COMPANY_READ_FAILED'); if (!c.data) return null; const cnpj = digits(c.data.cnpj);
   const [cursor, beat] = await Promise.all([
-    db.from('adn_sync_cursors').select('next_nsu,status,last_query_at,next_query_at,last_error,last_error_code,documents_imported,first_completed_at,last_request,request').eq('cnpj', cnpj).eq('environment', env).maybeSingle(),
+    db.from('adn_sync_cursors').select('next_nsu,status,last_query_at,next_query_at,last_error,last_error_code,documents_imported,first_completed_at,last_request,request').eq('cnpj', cnpj).eq('environment', env).eq('api_version', '1.01').maybeSingle(),
     db.from('system_heartbeats').select('last_success_at').eq('name', 'nfse_daily_check').maybeSingle(),
   ]);
   if (cursor.error || beat.error) throw new Error('SYNC_READ_FAILED');

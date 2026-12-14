@@ -7,7 +7,7 @@ import type { DB, ApiResult } from './api.server';
 import { callTransmissor } from './transmissor.server';
 import { fail, parseBody } from './api-contract';
 import { explainKeySchemaDefect, governmentErrors, invoiceOut, rejectionGuidance, type GovernmentReply, type Invoice } from './invoices';
-import { transmissorPayload, definitelyNotSent } from './invoices.server';
+import { transmissorPayload, definitelyNotSent, invoiceLayoutVersion } from './invoices.server';
 import { brasiliaNow, buildFiscalEvent, cancelReasons, justificationError, type CancelReason } from './fiscal-events';
 import { FISCAL_TEXT_MESSAGE, fiscalTextAccepted, normalizeFiscalText } from './fiscal-text';
 import { eventsFromReply } from './adn-xml';
@@ -154,7 +154,7 @@ export async function requestFiscalEvent(a: EventRequest): Promise<Outcome> {
   if (!cert.data) throw fail(422, 'EMPRESA_NAO_PRONTA', [{ campo: 'certificado', mensagem: 'A empresa não tem certificado digital ativo.' }]);
   if (normalizeCnpj(cert.data.cnpj).slice(0, 8) !== normalizeCnpj(cnpj).slice(0, 8)) throw fail(422, 'REGRA_DE_NEGOCIO', [{ campo: 'certificado', mensagem: rejectionGuidance['E0812']?.mensagem ?? 'Certificado não corresponde ao prestador.' }]);
   let built: { id: string; xml: string };
-  try { built = buildFiscalEvent({ code, environment: inv.environment, accessKey: inv.access_key, authorCnpj: cnpj, occurredAt: brasiliaNow(), reason: v.motivo, justification }); }
+  try { built = buildFiscalEvent({ code, environment: inv.environment, accessKey: inv.access_key, authorCnpj: cnpj, occurredAt: brasiliaNow(), reason: v.motivo, justification, version: await invoiceLayoutVersion(db, inv) }); }
   catch (err) { throw fail(422, 'REGRA_DE_NEGOCIO', [{ campo: 'nota', mensagem: ruleMessage(err, 'Pedido inválido.') }]); }
   let unsignedFile;
   try { unsignedFile = await putXml(db, a.environment, 'invoice_fiscal_events', inv.id, `unsigned-${code}`, built.xml); } catch { throw new Error('EVENT_XML_STORE_FAILED'); }

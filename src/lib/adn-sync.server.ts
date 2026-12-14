@@ -8,7 +8,7 @@ import { invoiceOut, type GovernmentReply, type Invoice } from './invoices';
 import { eventsFromReply, readDistributed, type DistributedItem, type ParsedEvent } from './adn-xml';
 
 type Env = 'sandbox' | 'production';
-type Cursor = { cnpj: string; environment: Env; next_nsu: number; failures: number; claim_token: string; company_id: string; organization_id: string; actor: string };
+type Cursor = { cnpj: string; environment: Env; api_version?: string; next_nsu: number; failures: number; claim_token: string; company_id: string; organization_id: string; actor: string };
 type Reply = { resposta?: GovernmentReply };
 export const NO_DOCUMENTS_WAIT_MS = 60 * 60_000;
 /** Growing wait after failures (5 min, 15 min, 1 h, 3 h, then 6 h); never a short loop. */
@@ -81,8 +81,9 @@ async function itemsWithFiles(db: DB, env: Env, items: DistributedItem[]) {
   return items.map(i => ({ ...itemPayload(i), ...(i.nfse ? { nfse: nfse[a++] } : {}), ...(i.event ? { event: events[b++] } : {}) }));
 }
 
-async function certificateBase(db: DB, c: Pick<Cursor, 'company_id' | 'organization_id' | 'actor' | 'environment'>, purpose: string) {
-  return transmissorPayload(db, { id: '', company_id: c.company_id, organization_id: c.organization_id, created_by: c.actor, environment: c.environment }, purpose, c.actor);
+async function certificateBase(db: DB, c: Pick<Cursor, 'company_id' | 'organization_id' | 'actor' | 'environment' | 'api_version'>, purpose: string) {
+  // Each cursor reads one ADN endpoint (1.01, or 1.02 = /v2 address configured in the transmissor).
+  return transmissorPayload(db, { id: '', company_id: c.company_id, organization_id: c.organization_id, created_by: c.actor, environment: c.environment }, purpose, c.actor, c.api_version === '1.02' ? '1.02' : '1.01');
 }
 
 // ---------- Manual synchronization (requested in the panel; the scheduler only continues open requests) ----------
@@ -124,7 +125,7 @@ async function runCursor(db: DB, c: Claimed, opts: { deadline: number; now: () =
   let req = c.request; let imported = 0;
   if (!req) return { imported, last: 'none' as const };
   const finish = async (items: unknown[], patch: Record<string, unknown>) => {
-    const r = await db.rpc('finish_adn_batch', { _cnpj: c.cnpj, _env: c.environment, _token: c.claim_token, _items: items as Json, _patch: patch as Json });
+    const r = await db.rpc('finish_adn_batch', { _cnpj: c.cnpj, _env: c.environment, _token: c.claim_token, _items: items as Json, _patch: patch as Json, _ver: c.api_version ?? '1.01' });
     if (r.error) throw new Error('ADN_BATCH_FAILED');
     const n = Number((r.data as { inserted?: number } | null)?.inserted ?? 0); imported += n; return n;
   };
@@ -153,7 +154,7 @@ async function runCursor(db: DB, c: Claimed, opts: { deadline: number; now: () =
       await finish([], { status: 'syncing', failures: 0, next_query_at: new Date(opts.now() + (req.phase === 'search' ? SEARCH_GAP_MS : 0)).toISOString(), request: req, continue: true });
       continue;
     }
-    const missing = await db.rpc('adn_next_missing_nsu', { _cnpj: c.cnpj, _env: c.environment, _from: req.position ?? c.next_nsu });
+    const missing = await db.rpc('adn_next_missing_nsu', { _cnpj: c.cnpj, _env: c.environment, _from: req.position ?? c.next_nsu, _ver: c.api_version ?? '1.01' });
     if (missing.error) throw new Error('ADN_NSU_READ_FAILED');
     const nsu = Number(missing.data ?? req.position ?? 0);
     const o = await call(nsu);
@@ -182,7 +183,7 @@ export async function processAdnSync(db: DB, opts: { maxCursors?: number; budget
   let imported = 0, failed = 0;
   for (const c of (claims.data ?? []) as unknown as Claimed[]) {
     try { const r = await runCursor(db, c, { deadline, now, wait: opts.wait ?? sleep }); imported += r.imported; if (r.last === 'error') failed++; }
-    catch { failed++; console.error('ADN_SYNC_FAILED', c.environment); }
+    catch { failed++; console.error('ADN_SYNC_FAILED', c.environment, c.api_version); }
   }
   return { reserved: claims.data?.length ?? 0, imported, failed };
 }

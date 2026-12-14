@@ -13,7 +13,7 @@ export const updateNt009Start = createServerFn({ method: 'POST' }).middleware([r
     return changeNt009Start(context.supabase, context.userId, data.value);
   });
 export const updateFiscalPlatformSetting = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ setting: z.enum(['ibscbs_required_sandbox_from', 'ibscbs_required_production_from', 'nt009r2_sandbox_starts_at', 'nt009r2_production_starts_at']), value: z.string().max(40) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ setting: z.enum(['ibscbs_required_sandbox_from', 'ibscbs_required_production_from', 'nt009r2_sandbox_starts_at', 'nt009r2_production_starts_at', 'v102_sandbox_starts_at', 'v102_production_starts_at', 'adn_v102_production_from']), value: z.string().max(40) }).parse(d))
   .handler(async ({ context, data }) => {
     const { changeFiscalSetting } = await import('./platform-settings-admin.server');
     return changeFiscalSetting(context.supabase, context.userId, data.setting, data.value);

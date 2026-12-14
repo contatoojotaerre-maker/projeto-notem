@@ -6,17 +6,28 @@ import { readAuthorizedNfse } from './nfse-xml';
 import { explainKeySchemaDefect,governmentErrors,invoiceOut,verificationDecision,type Invoice,type Transmission,type GovernmentReply } from './invoices';
 import { explicitExternalDps } from './external-dps';
 import { dpsWithNumber,putXml,putXmlOptional,xmlOf,type XmlRef } from './xml-files.server';
-import { ALPHANUMERIC_CNPJ_CONVERSION_ERROR,IBSCBS_OLD_LAYOUT_ERROR,LAYOUT_NOT_CONVERTIBLE,convertDpsLayout,detectDpsLayout } from './dps-layout';
+import { ALPHANUMERIC_CNPJ_CONVERSION_ERROR,IBSCBS_OLD_LAYOUT_ERROR,LAYOUT_NOT_CONVERTIBLE,convertDpsLayout,detectDpsLayout,dpsXmlVersion,type LayoutVersion } from './dps-layout';
 import { currentDpsLayout } from './platform-settings.server';
 import { isAccessKey } from './fiscal-ids';
 
 async function payload(db:DB,i:Invoice){return transmissorPayload(db,i,'assinatura/transmissão ou consulta da nota '+i.id);}
-export async function transmissorPayload(db:DB,i:Pick<Invoice,'id'|'company_id'|'organization_id'|'created_by'|'environment'>,purpose:string,actor=i.created_by){
+/** Version (1.01/1.02) a note was issued in: the versao of its stored DPS base (replaced before each send, so it is the
+ * version actually sent). Consultations and events of the note always use that version's endpoint, whatever the current
+ * date setting, so switching back and forth never loses access to notes already issued. */
+export async function invoiceLayoutVersion(db:DB,i:Pick<Invoice,'id'>):Promise<LayoutVersion>{
+ // A read failure throws (the caller retries later) instead of guessing an endpoint; no base = older note, 1.01.
+ const base=await xmlOf(db,'invoices',i.id,'unsigned_dps');
+ return base?dpsXmlVersion(base):'1.01';
+}
+/** Common transmissor fields. versao_leiaute tells the transmissor which government endpoint to use (1.02 = Sefin /v2 in
+ * production; restricted production has a single endpoint). Without an explicit value it is the note's own version. */
+export async function transmissorPayload(db:DB,i:Pick<Invoice,'id'|'company_id'|'organization_id'|'created_by'|'environment'>,purpose:string,actor=i.created_by,version?:LayoutVersion){
+ const versao_leiaute:LayoutVersion=version??(i.id?await invoiceLayoutVersion(db,i):'1.01');
  const r=await db.from('company_certificate_material').select('key_version,nonce,data').eq('company_id',i.company_id).eq('organization_id',i.organization_id).maybeSingle();
  if(r.error||!r.data)throw new TransmissorError('ENVELOPE_INVALIDO',422);
  const audit=await db.from('certificate_audit_events').insert({company_id:i.company_id,organization_id:i.organization_id,user_id:actor,action:'used',purpose,environment:i.environment,result:'solicitado'});
  if(audit.error)throw new TransmissorError('AUDITORIA_INDISPONIVEL',422);
- return {organizacao_id:i.organization_id,empresa_id:i.company_id,ambiente:i.environment==='sandbox'?'homologacao':'producao',envelope:{versao_chave:r.data.key_version,nonce:r.data.nonce,dados:r.data.data}};
+ return {organizacao_id:i.organization_id,empresa_id:i.company_id,ambiente:i.environment==='sandbox'?'homologacao':'producao',versao_leiaute,envelope:{versao_chave:r.data.key_version,nonce:r.data.nonce,dados:r.data.data}};
 }
 // XML never goes in the patch: only file references (files.*), persisted atomically by finish_invoice_attempt.
 type Patch=Partial<Invoice>&{message?:string;files?:{signed_dps?:XmlRef|undefined;authorized_nfse?:XmlRef}};
@@ -93,7 +104,7 @@ export async function sendInvoice(db:DB,i:Invoice,request?:Request,deadline=Date
   if(x.status==='invalid'){console.error('DPS_XSD_INVALIDA',claimed.id,layout,x.detail);return persistInvoiceResult(db,claimed,{status:'processing',dispatch_state:'not_sent',message:`Envio não realizado: ${DPS_XSD_INVALID_MESSAGE}`},'not_sent',request);}
   if(x.status==='unavailable')await recordXsdBypass(db,claimed.environment as 'sandbox'|'production',claimed.id,layout,x.reason);}
  let res:Transmission;
- try{const base=await payload(db,claimed);res=await callTransmissor<Transmission>('/v1/nfse/emitir',{...base,dps_xml:dpsXml,tempo_limite_segundos:Math.max(1,Math.min(18,Math.floor((deadline-Date.now())/1000)))});}
+ try{const base=await transmissorPayload(db,claimed,'assinatura/transmissão ou consulta da nota '+claimed.id,claimed.created_by,dpsXmlVersion(dpsXml));res=await callTransmissor<Transmission>('/v1/nfse/emitir',{...base,dps_xml:dpsXml,tempo_limite_segundos:Math.max(1,Math.min(18,Math.floor((deadline-Date.now())/1000)))});}
  catch(e){return persistInvoiceResult(db,claimed,{status:definitelyNotSent(e)?'processing':'verifying',dispatch_state:definitelyNotSent(e)?'not_sent':'uncertain',message:definitelyNotSent(e)?'Envio não realizado. Tente novamente com a mesma Idempotency-Key.':'Aguardando confirmação do governo.'},definitelyNotSent(e)?'not_sent':'verifying',request);}
  if(explicitExternalDps(res.resposta??{})&&claimed.claim_token){
   // Each externally used number keeps its own XML (unsigned mandatory, signed when returned) to prevent reuse.

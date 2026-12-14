@@ -82,7 +82,7 @@ export function buildDps(input: DpsInput, layout: DpsLayout) {
   const body = tag('tpAmb', input.environment === 'production' ? 1 : 2) + tag('dhEmi', input.emittedAt) + tag('verAplic', 'notem-1.0') + tag('serie', input.series) + tag('nDPS', input.number) + tag('dCompet', input.competence) + tag('tpEmit', 1) + (DPS_LAYOUTS[layout].finNFSe ? tag('finNFSe', REGULAR_FIN_NFSE) : '') + tag('cLocEmi', p.municipality) + substitution + prest + customer + (L.destAtRoot ? tag('indDest', 0) : '') + service + values + ibsCbs;
   // Final guard: TSString accepts only U+0020–U+00FF; only xDescServ may carry line breaks.
   if (!fiscalTextAccepted(body.replace(/<xDescServ>[^<]*<\/xDescServ>/, m => m.replace(/\n/g, ' ')))) throw new RuleError(`Texto da DPS ${FISCAL_TEXT_MESSAGE}.`);
-  return { id, xml: `<?xml version="1.0" encoding="UTF-8"?><DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01"><infDPS Id="${id}">${body}</infDPS></DPS>` };
+  return { id, xml: `<?xml version="1.0" encoding="UTF-8"?><DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="${DPS_LAYOUTS[layout].xmlVersion}"><infDPS Id="${id}">${body}</infDPS></DPS>` };
 }
 /** E0042: the replaced key must carry the same municipality, CNPJ type (2) and CNPJ as this DPS. */
 function substitutionXml(v: NonNullable<DpsInput['substitution']>, p: DpsInput['provider']) {

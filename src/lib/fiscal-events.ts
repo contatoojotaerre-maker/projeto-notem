@@ -43,6 +43,8 @@ export function eventRequestId(accessKey: string, code: FiscalEventCode) {
 export type FiscalEventInput = {
   code: FiscalEventCode; environment: 'sandbox' | 'production'; accessKey: string; authorCnpj: string;
   occurredAt: string; reason: CancelReason; justification: string;
+  /** versao of pedRegEvento: always the version the note was issued in (1.01 endpoint or 1.02 endpoint). */
+  version?: '1.01' | '1.02';
 };
 export function buildFiscalEvent(input: FiscalEventInput) {
   if (!(input.code in descriptions)) throw new RuleError('Tipo de evento não suportado.');
@@ -55,5 +57,5 @@ export function buildFiscalEvent(input: FiscalEventInput) {
   const error = justificationError(input.justification); if (error) throw new RuleError(error);
   if (!fiscalTextAccepted(input.justification)) throw new RuleError(`A justificativa ${FISCAL_TEXT_MESSAGE}.`);
   const body = `<tpAmb>${input.environment === 'production' ? 1 : 2}</tpAmb><verAplic>notem-1.0</verAplic><dhEvento>${input.occurredAt}</dhEvento><CNPJAutor>${input.authorCnpj}</CNPJAutor><chNFSe>${input.accessKey}</chNFSe><e${input.code}><xDesc>${escapeXml(descriptions[input.code])}</xDesc><cMotivo>${reason}</cMotivo><xMotivo>${escapeXml(input.justification)}</xMotivo></e${input.code}>`;
-  return { id, xml: `<?xml version="1.0" encoding="UTF-8"?><pedRegEvento xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01"><infPedReg Id="${id}">${body}</infPedReg></pedRegEvento>` };
+  return { id, xml: `<?xml version="1.0" encoding="UTF-8"?><pedRegEvento xmlns="http://www.sped.fazenda.gov.br/nfse" versao="${input.version === '1.02' ? '1.02' : '1.01'}"><infPedReg Id="${id}">${body}</infPedReg></pedRegEvento>` };
 }

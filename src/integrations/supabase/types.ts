@@ -54,6 +54,7 @@ export type Database = {
       adn_distributions: {
         Row: {
           access_key: string | null
+          api_version: string
           cnpj: string
           created_at: string
           document_type: string | null
@@ -65,6 +66,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           access_key?: string | null
+          api_version?: string
           cnpj: string
           created_at?: string
           document_type?: string | null
@@ -75,6 +77,7 @@ export type Database = {
         }
         Update: {
           access_key?: string | null
+          api_version?: string
           cnpj?: string
           created_at?: string
           document_type?: string | null
@@ -87,6 +90,7 @@ export type Database = {
       }
       adn_sync_cursors: {
         Row: {
+          api_version: string
           claim_token: string | null
           cnpj: string
           created_at: string
@@ -108,6 +112,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          api_version?: string
           claim_token?: string | null
           cnpj: string
           created_at?: string
@@ -128,6 +133,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          api_version?: string
           claim_token?: string | null
           cnpj?: string
           created_at?: string
@@ -2512,6 +2518,7 @@ export type Database = {
       }
       platform_settings: {
         Row: {
+          adn_v102_production_from: string | null
           health_alert_recipients: string[]
           health_alerts_enabled: boolean
           ibscbs_required_production_from: string
@@ -2524,9 +2531,12 @@ export type Database = {
           support_whatsapp: string | null
           updated_at: string
           updated_by: string | null
+          v102_production_starts_at: string | null
+          v102_sandbox_starts_at: string | null
         }
         ComputedFields: never
         Insert: {
+          adn_v102_production_from?: string | null
           health_alert_recipients?: string[]
           health_alerts_enabled?: boolean
           ibscbs_required_production_from?: string
@@ -2539,8 +2549,11 @@ export type Database = {
           support_whatsapp?: string | null
           updated_at?: string
           updated_by?: string | null
+          v102_production_starts_at?: string | null
+          v102_sandbox_starts_at?: string | null
         }
         Update: {
+          adn_v102_production_from?: string | null
           health_alert_recipients?: string[]
           health_alerts_enabled?: boolean
           ibscbs_required_production_from?: string
@@ -2553,6 +2566,8 @@ export type Database = {
           support_whatsapp?: string | null
           updated_at?: string
           updated_by?: string | null
+          v102_production_starts_at?: string | null
+          v102_sandbox_starts_at?: string | null
         }
         Relationships: []
       }
@@ -3086,8 +3101,22 @@ export type Database = {
           _cnpj: string
           _env: Database["public"]["Enums"]["environment"]
           _from: number
+          _ver?: string
         }
         Returns: number
+      }
+      adn_sync_request_for: {
+        Args: {
+          _actor: string
+          _cnpj: string
+          _env: Database["public"]["Enums"]["environment"]
+          _mode: string
+          _months: number
+          _org: string
+          _strict: boolean
+          _ver: string
+        }
+        Returns: Json
       }
       api_rate_check: { Args: { _org: string; _rules: Json }; Returns: Json }
       api_slot_acquire: {
@@ -3116,6 +3145,7 @@ export type Database = {
         }
         Returns: {
           actor: string
+          api_version: string
           claim_token: string
           cnpj: string
           company_id: string
@@ -3505,6 +3535,7 @@ export type Database = {
           _items: Json
           _patch: Json
           _token: string
+          _ver?: string
         }
         Returns: Json
       }
@@ -4025,6 +4056,7 @@ export type Database = {
       set_fiscal_platform_setting: {
         Args: { _actor: string; _setting: string; _value: string }
         Returns: {
+          adn_v102_production_from: string | null
           health_alert_recipients: string[]
           health_alerts_enabled: boolean
           ibscbs_required_production_from: string
@@ -4037,6 +4069,8 @@ export type Database = {
           support_whatsapp: string | null
           updated_at: string
           updated_by: string | null
+          v102_production_starts_at: string | null
+          v102_sandbox_starts_at: string | null
         }
         SetofOptions: {
           from: "*"
@@ -4055,6 +4089,7 @@ export type Database = {
       set_nt009_production_start: {
         Args: { _actor: string; _value: string }
         Returns: {
+          adn_v102_production_from: string | null
           health_alert_recipients: string[]
           health_alerts_enabled: boolean
           ibscbs_required_production_from: string
@@ -4067,6 +4102,8 @@ export type Database = {
           support_whatsapp: string | null
           updated_at: string
           updated_by: string | null
+          v102_production_starts_at: string | null
+          v102_sandbox_starts_at: string | null
         }
         SetofOptions: {
           from: "*"
